@@ -1,4 +1,4 @@
-﻿# WishPlanner
+# WishPlanner
 
 A decision aid for **Genshin Impact** wishes: *"is it realistic to get this character or weapon by this date?"*
 
