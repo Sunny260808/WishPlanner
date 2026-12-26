@@ -1,6 +1,6 @@
-// Non-regression against the OLD pygame engine (random simulation, 150 000 runs per case).
-// Fixture built by scripts/make_reference.py. The exact result must fall within a few standard deviations of each
-// simulated value. The old engine used a weapon ramp of 0.055, so we ask the new solver to use it for this comparison.
+// Cross-check against an independent random simulation (150 000 runs per case), computed once and stored as a fixture
+// (the simulation code itself is not part of this repository). The exact result must fall within a few standard
+// deviations of each simulated value. That simulation used a weapon ramp of 0.055, so we ask the new solver to use it too.
 import { describe, expect, it } from 'vitest'
 import reference from './__fixtures__/reference-montecarlo.json'
 import type { PlanInput } from './plan'
@@ -9,7 +9,7 @@ import { weaponTable } from './rates'
 
 type Case = (typeof reference.cases)[number]
 
-describe(`exact solver vs old Monte-Carlo engine (${reference.sims} runs)`, () => {
+describe(`exact solver vs independent Monte-Carlo simulation (${reference.sims} runs)`, () => {
   for (const c of reference.cases as Case[]) {
     it(c.name, () => {
       const plan: PlanInput = {

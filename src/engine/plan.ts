@@ -27,7 +27,7 @@ export interface PlanInput {
   readonly weapon: WeaponStart
   /** Stop computing after this many pulls (faster). Default: exact worst case. */
   readonly horizon?: number
-  /** Override the weapon 5★ table (used by tests to reproduce the old engine's ramp). Default: calibrated table. */
+  /** Override the weapon 5★ table (used by tests to reproduce the ramp of the reference simulation). Default: calibrated table. */
   readonly weaponRates?: readonly number[]
 }
 

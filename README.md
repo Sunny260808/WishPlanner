@@ -1,40 +1,42 @@
 ﻿# WishPlanner
 
-Aide à la décision pour les vœux de **Genshin Impact** : « est-il réaliste d'obtenir ce personnage ou cette arme, d'ici cette date ? »
+A decision aid for **Genshin Impact** wishes: *"is it realistic to get this character or weapon by this date?"*
 
-Outil de fan, **non officiel, sans lien avec HoYoverse**. Il complète des outils comme paimon.moe et Genshin Optimizer, il ne les remplace pas.
+An unofficial fan project, **not affiliated with HoYoverse**. It complements tools such as paimon.moe and Genshin Optimizer; it does not replace them.
 
-## Ce que fait l'outil
-- **Simulation** : probabilité d'obtenir un personnage (C0 à C6) ou une arme (R1 à R5) avec un nombre de vœux donné, ou nombre de vœux pour une probabilité visée. Calcul **exact** (chaîne de Markov), pas de tirage aléatoire : 50/50, garantie, Éclat de radiance, point de destin.
-- **Planificateur** : plan sur plusieurs bannières avec un revenu de primogemmes par phase. Le résultat vient de simulations (Monte-Carlo, dans un Web Worker) : la marge d'erreur est affichée.
-- **Historique** : import d'un historique de vœux (export paimon.moe ou UIGF), profils par compte, bilan de chance, collection importée depuis un export Genshin Optimizer (personnages et armes seulement).
+> The interface is in **French**; the code and its comments are in English.
 
-## Vie privée
-Tout se passe **dans ton navigateur**. Aucune donnée n'est envoyée à un serveur ; les fichiers importés sont lus sur place. L'identifiant de compte (UID) d'un historique n'est jamais lu ni stocké, et les artefacts d'un fichier Genshin Optimizer sont ignorés. Les données restent dans le stockage local du navigateur.
+## What it does
+- **Simulation**: the probability of getting a character (C0 to C6) or a weapon (R1 to R5) with a given number of wishes, or the number of wishes needed for a target probability. The calculation is **exact** (a Markov chain, no random draws) and covers the 50/50, the guarantee, Capturing Radiance and Fate Points.
+- **Planner**: a plan over several banners with a primogem income per phase. The result comes from Monte-Carlo simulations (run in a Web Worker), and the margin of error is displayed.
+- **History**: import a wish history (paimon.moe or UIGF export), one profile per account, a luck report, and a collection imported from a Genshin Optimizer export (characters and weapons only).
 
-## Limites à connaître
-- Les taux de la bannière arme ne sont pas tous documentés officiellement : la montée du taux de 5★ arme est une hypothèse, calée sur le taux consolidé de 1,85 %, et isolée dans `src/engine/rates.ts`.
-- Le Planificateur n'invente jamais de revenu : il vaut 0 tant que tu ne l'as pas saisi.
-- Les noms et le calendrier sont embarqués : sans mise à jour, un personnage très récent n'est pas reconnu (voir `npm run update-data`).
+## Privacy
+Everything happens **in your browser**. No data is sent to a server: imported files are read locally. The account ID (UID) of a history is never read or stored, and the artifacts in a Genshin Optimizer file are ignored. Your data stays in the browser's local storage.
 
-## Lancer le projet
-Il faut [Node.js](https://nodejs.org) (développé avec Node 26).
+## Known limits
+- The weapon banner rates are not all officially documented: the rise of the weapon 5★ rate is an assumption, calibrated on the consolidated 1.85 % rate and isolated in `src/engine/rates.ts`.
+- The Planner never makes up an income: it is 0 until you enter one.
+- Names and the banner calendar are bundled with the app: without an update, a very recent character is not recognised (see `npm run update-data`).
+
+## Running the project
+You need [Node.js](https://nodejs.org) (developed with Node 26).
 
 ```
 npm ci --ignore-scripts
 npm run dev
 ```
 
-| Commande | Effet |
+| Command | What it does |
 |---|---|
-| `npm run dev` | serveur de développement |
-| `npm run build` | version finale dans `dist/` |
+| `npm run dev` | development server |
+| `npm run build` | production build in `dist/` |
 | `npm test` | tests (Vitest) |
-| `npm run check` | vérification des types |
-| `npm run update-data` | rafraîchit le calendrier des bannières et les noms (téléchargement sécurisé) |
+| `npm run check` | type checking |
+| `npm run update-data` | refreshes the banner calendar and the names (safe download, with a fallback to the previous files) |
 
-## Données et licences
-Le calendrier vient de [TeyvatGuide](https://github.com/BTMuli/TeyvatGuide) et les noms de [genshin-db](https://github.com/theBowja/genshin-db), tous deux sous licence MIT : voir `THIRD_PARTY_NOTICES.md`. Genshin Impact et son contenu appartiennent à HoYoverse. Aucune image du jeu n'est embarquée.
+## Data and licences
+The banner calendar comes from [TeyvatGuide](https://github.com/BTMuli/TeyvatGuide) and the names from [genshin-db](https://github.com/theBowja/genshin-db), both under the MIT licence: see `THIRD_PARTY_NOTICES.md`. Genshin Impact and its content belong to HoYoverse. No game image is bundled.
 
 ## Licence
 [MIT](LICENSE).

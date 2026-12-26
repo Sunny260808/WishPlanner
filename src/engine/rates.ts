@@ -19,7 +19,7 @@ export const WEAPON_HARD_PITY = 80
 /**
  * ASSUMPTION: the exact shape of the weapon soft-pity ramp is not documented. We use a linear ramp whose slope is
  * calibrated so the long-run 5★ rate matches the only official figure, 1.850 % (slope 0.043 gives 1.8499 %).
- * The old pygame engine used 0.055 (1.865 %). Community sources quote "+7 %/pull", which cannot match 1.85 %.
+ * An earlier prototype used 0.055 (1.865 %), which gives almost the same overall rate. Community sources quote "+7 %/pull", which cannot match 1.85 %.
  */
 export const WEAPON_RAMP_PER_PULL = 0.043
 

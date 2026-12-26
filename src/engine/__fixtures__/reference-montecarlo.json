@@ -1,5 +1,5 @@
 {
- "source": "Claude version/calculator.py (random simulation)",
+ "source": "independent random simulation (not part of this repository), computed once",
  "sims": 150000,
  "seed": 20261218,
  "weaponRamp": 0.055,
