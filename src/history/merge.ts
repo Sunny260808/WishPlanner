@@ -3,7 +3,17 @@
 // second they were made and what they gave; if one source holds more of such pulls in a second, the larger count wins.
 import { emptyBanners, type BannerPulls, type Pull } from './types'
 
-const keyOf = (pull: Pull) => `${pull.rarity}|${pull.item}`
+/**
+ * What a pull gave, in a form that two files agree on. A known item is its game id (its rarity follows from it, so the
+ * rarity is not compared: one file may not state it). An item the table does not know is kept by its name, and the two
+ * apps spell the same name differently ("brand_new_hero" in paimon.moe, "Brand New Hero" in UIGF): case, spaces and
+ * punctuation are ignored. A 3★ has no item and is told apart by its rarity only.
+ */
+function keyOf(pull: Pull): string {
+  if (pull.item === '') return `r${pull.rarity}`
+  if (!pull.item.startsWith('~')) return pull.item
+  return `~${pull.item.slice(1).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '')}`
+}
 
 function groupByTime(pulls: readonly Pull[]): Map<string, Pull[]> {
   const groups = new Map<string, Pull[]>()
@@ -30,22 +40,29 @@ export function mergePulls(existing: readonly Pull[], incoming: readonly Pull[])
   const pulls: Pull[] = []
   let added = 0
   for (const time of times) {
-    const base = a.get(time) ?? []
+    const kept = (a.get(time) ?? []).slice()
     const extra = b.get(time) ?? []
-    pulls.push(...base)
-    if (extra.length === 0) continue
-    // Pulls of this second we already have, counted by what they gave.
-    const have = new Map<string, number>()
-    for (const pull of base) have.set(keyOf(pull), (have.get(keyOf(pull)) ?? 0) + 1)
-    for (const pull of extra) {
-      const left = have.get(keyOf(pull)) ?? 0
-      if (left > 0) {
-        have.set(keyOf(pull), left - 1)
-      } else {
-        pulls.push(pull)
-        added += 1
+    if (extra.length > 0) {
+      // Pulls of this second we already have, by what they gave: where they sit in `kept`, not yet matched with a new one.
+      const free = new Map<string, number[]>()
+      kept.forEach((pull, i) => {
+        const slots = free.get(keyOf(pull))
+        if (slots) slots.push(i)
+        else free.set(keyOf(pull), [i])
+      })
+      const base = kept.length
+      for (const pull of extra) {
+        const i = free.get(keyOf(pull))?.shift()
+        if (i !== undefined && i < base) {
+          // Already known. If we only knew it as "rarity unknown", the other file tells us more: keep that.
+          if (kept[i].rarity === 0 && pull.rarity !== 0) kept[i] = pull
+        } else {
+          kept.push(pull)
+          added += 1
+        }
       }
     }
+    pulls.push(...kept)
   }
   return { pulls, added }
 }

@@ -160,6 +160,88 @@ describe('timeline rules', () => {
     expect(simulateTimeline(now(withFate), { runs: 8000 }).all).toBeGreaterThan(simulateTimeline(now(withoutFate), { runs: 8000 }).all)
   })
 
+  it('the featured-weapon guarantee carries over to the next weapon banner, the fate point does not', () => {
+    const start = (fatePoints: number, guaranteed: boolean) => ({ ...fresh, weapon: { pity: 30, fatePoints, guaranteed } })
+    const later = (s: typeof fresh): TimelineInput => ({
+      wallet: 0,
+      slots: [
+        { income: 0, objectives: [] },
+        { income: 90 * COST, objectives: [goal('weapon')] },
+      ],
+      ...s,
+    })
+    // On the second banner, "guaranteed" plays exactly like the exact solver says it does from that situation.
+    const exact = exactChance([goal('weapon')], 90, start(0, true))
+    const guaranteed = simulateTimeline(later(start(0, true)), { runs: RUNS }).all
+    expect(Math.abs(guaranteed - exact)).toBeLessThanOrEqual(5 * Math.sqrt((exact * (1 - exact)) / RUNS) + 1e-9)
+    // ... and it clearly helps compared with no guarantee.
+    expect(guaranteed).toBeGreaterThan(simulateTimeline(later(start(0, false)), { runs: RUNS }).all + 0.03)
+    // A fate point on top of the guarantee is lost at the change: nothing more than the guarantee is left.
+    expect(simulateTimeline(later(start(1, true)), { runs: 8000 }).all).toBe(simulateTimeline(later(start(0, true)), { runs: 8000 }).all)
+  })
+
+  it('objectives on the same item share their copies: a copy missed earlier is still to get', () => {
+    // 60 wishes now, 60 more arriving in the second phase. C0 now (1 copy), then C1 on the same character (2 copies in all).
+    const hero = (id: string, copies: number, shared: boolean): TimelineObjective =>
+      shared ? { id, kind: 'character', copies, item: 'hero' } : { id, kind: 'character', copies }
+    const plan = (shared: boolean): TimelineInput => ({
+      wallet: 60 * COST,
+      slots: [
+        { income: 0, objectives: [hero('first', 1, shared)] },
+        { income: 60 * COST, objectives: [hero('second', shared ? 2 : 1, shared)] },
+      ],
+      ...fresh,
+    })
+    const shared = simulateTimeline(plan(true), { runs: RUNS })
+    // True answer: two copies out of 120 wishes in a row (the same wishes, only split in two phases).
+    const exactTwo = exactChance([goal('character', 2)], 120)
+    const exactOne = exactChance([goal('character', 1)], 60)
+    const near = (value: number, exact: number) => Math.abs(value - exact) <= 5 * Math.sqrt((exact * (1 - exact)) / RUNS) + 1e-9
+    expect(near(shared.objectives[0].chance, exactOne)).toBe(true)
+    expect(near(shared.objectives[1].chance, exactTwo)).toBe(true)
+    // "Everything" also needs the first objective inside its own phase, so it cannot beat either of them.
+    expect(shared.all).toBeLessThanOrEqual(Math.min(shared.objectives[0].chance, shared.objectives[1].chance))
+    expect(shared.all).toBe(shared.objectives[1].cumulative)
+
+    // Without the shared item, the second objective "C0 again" was happy with ANY copy, even when the first one failed:
+    // that is how it used to overstate the chance of the later objective.
+    const alone = simulateTimeline(plan(false), { runs: RUNS })
+    expect(alone.objectives[1].chance).toBeGreaterThan(shared.objectives[1].chance + 0.1)
+    // The overall chance does not depend on it: with the same draws it is the very same event.
+    expect(alone.all).toBe(shared.all)
+    expect(alone.objectives[1].cumulative).toBe(shared.objectives[1].cumulative)
+  })
+
+  it('shared copies work across kinds only within a kind, and also in the "extra wishes" pass', () => {
+    // A character and a weapon with the same item key must not share anything.
+    const input: TimelineInput = {
+      wallet: 400 * COST,
+      slots: [
+        { income: 0, objectives: [{ id: 'c', kind: 'character', copies: 1, item: '7' }] },
+        { income: 0, objectives: [{ id: 'w', kind: 'weapon', copies: 1, item: '7' }] },
+      ],
+      ...fresh,
+    }
+    const result = simulateTimeline(input, { runs: 5000 })
+    expect(result.all).toBeGreaterThan(0.99)
+    // With a wallet far too small the debt pass still needs to count the two copies of a shared item.
+    const sharedTwice: TimelineInput = {
+      wallet: 0,
+      slots: [
+        { income: 0, objectives: [{ id: 'a', kind: 'character', copies: 1, item: 'x' }] },
+        { income: 0, objectives: [{ id: 'b', kind: 'character', copies: 2, item: 'x' }] },
+      ],
+      ...fresh,
+    }
+    const needed = simulateTimeline(sharedTwice, { runs: 20_000 })
+    expect(needed.all).toBe(0)
+    const enough = needed.extra.find((e) => e.probability === 0.9)
+    expect(enough?.pulls).toBeGreaterThan(0)
+    // Giving exactly those wishes must reach the target (the same check as for a plain plan).
+    const funded = simulateTimeline({ ...sharedTwice, wallet: (enough?.pulls ?? 0) * COST }, { runs: 20_000 })
+    expect(funded.all).toBeGreaterThanOrEqual(0.9)
+  })
+
   it('pity and guarantee carry over from one phase to the next', () => {
     // Same total wishes, but split in two phases with the first objective in phase 1: the character pity must continue.
     const split: TimelineInput = {

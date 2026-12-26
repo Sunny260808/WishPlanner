@@ -37,7 +37,7 @@
     <p>
       Données de bannières : TeyvatGuide (MIT), calendrier embarqué jusqu’au {calendarEnd}. Noms et objets : genshin-db (MIT). Les compteurs sont déduits de ton historique
       de vœux ; ce que le jeu ne laisse pas voir (compteur de l’Éclat de radiance, point de destin) est signalé comme estimé. Outil non
-      officiel, sans lien avec HoYoverse.
+      officiel, sans lien avec HoYoverse. <a href="./THIRD_PARTY_NOTICES.txt" target="_blank" rel="noopener">Licences</a>
     </p>
   </footer>
 </main>

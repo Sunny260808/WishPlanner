@@ -155,8 +155,8 @@
   <footer>
     <p>
       Hypothèses : pour chaque phase, tu tires à la fin, avec tout ce que tu as accumulé, jusqu’à obtenir tes objectifs dans l’ordre indiqué ; si ta réserve est vide, l’objectif est manqué.
-      Pity et garantie se poursuivent d’une phase à l’autre ; le point de destin de l’arme repart de zéro à chaque nouvelle bannière d’arme. Mêmes taux que la Simulation (montée du 5★ arme calée sur son taux officiel de 1,85 %,
-      50/50 avec compteur de l’Éclat de radiance). Les résultats viennent de simulations : la marge d’erreur est affichée. Outil non officiel, sans lien avec HoYoverse.
+      Pity et garantie se poursuivent d’une phase à l’autre ; le point de destin de l’arme repart de zéro à chaque nouvelle bannière d’arme, mais pas la garantie « arme vedette » qui suit un 5★ permanent. Mêmes taux que la Simulation (montée du 5★ arme calée sur son taux officiel de 1,85 % :
+      quelques points d’incertitude pour les armes ; 50/50 avec compteur de l’Éclat de radiance, selon le modèle de la communauté, non confirmé officiellement). Les résultats viennent de simulations : la marge d’erreur est affichée. Outil non officiel, sans lien avec HoYoverse. <a href="./THIRD_PARTY_NOTICES.txt" target="_blank" rel="noopener">Licences</a>
     </p>
   </footer>
 </main>

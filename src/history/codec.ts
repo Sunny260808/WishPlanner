@@ -22,6 +22,9 @@ function fromSeconds(seconds: number): string {
   return new Date(seconds * 1000).toISOString().slice(0, 19).replace('T', ' ')
 }
 
+/** A moment Date can print: any damaged number outside this range would make `toISOString` throw. 1970 to 2100. */
+const isReadableMoment = (seconds: number) => Number.isFinite(seconds) && seconds >= 0 && seconds <= 4_102_444_800
+
 export function encodeBanner(pulls: readonly Pull[]): EncodedBanner {
   if (pulls.length === 0) return { t: 0, p: [] }
   const t = toSeconds(pulls[0].time)
@@ -41,13 +44,15 @@ const isRarity = (n: unknown): n is 0 | 3 | 4 | 5 => n === 0 || n === 3 || n ===
 export function decodeBanner(raw: unknown): Pull[] {
   if (typeof raw !== 'object' || raw === null) return []
   const { t, p } = raw as { t?: unknown; p?: unknown }
-  if (typeof t !== 'number' || !Number.isFinite(t) || !Array.isArray(p)) return []
+  if (typeof t !== 'number' || !isReadableMoment(t) || !Array.isArray(p)) return []
   const pulls: Pull[] = []
   let at = t
   for (const entry of p) {
     if (!Array.isArray(entry)) continue
     const [delta, rarity, item] = entry as unknown[]
-    if (typeof delta !== 'number' || !Number.isFinite(delta) || !isRarity(rarity)) continue
+    if (typeof delta !== 'number' || !isRarity(rarity)) continue
+    // A damaged time drops only that pull (it must never make the whole save unreadable).
+    if (!isReadableMoment(at + delta)) continue
     at += delta
     let stored = typeof item === 'string' ? item : ''
     let level = rarity

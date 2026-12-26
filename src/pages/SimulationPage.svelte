@@ -121,7 +121,9 @@
   <footer>
     <p>
       Probabilités calculées exactement à partir des taux de base du jeu. Hypothèses : montée du 5★ arme calée sur son taux
-      officiel de 1,85 %, 50/50 avec compteur de l’Éclat de radiance (≈ 55 % effectif). Outil non officiel, sans lien avec HoYoverse.
+      officiel de 1,85 % (la forme exacte n’est pas publiée : pour les armes, compte quelques points d’incertitude, jusqu’à ≈ 3,5 points
+      vers 70 vœux) ; 50/50 avec compteur de l’Éclat de radiance, selon le modèle de la communauté, non confirmé officiellement (≈ 55 %
+      effectif). Outil non officiel, sans lien avec HoYoverse. <a href="./THIRD_PARTY_NOTICES.txt" target="_blank" rel="noopener">Licences</a>
     </p>
   </footer>
 </main>

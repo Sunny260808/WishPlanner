@@ -3,7 +3,7 @@
 import type { CharacterStart, WeaponStart } from '../engine/banner'
 import { MAX_COPIES, type ObjectiveKind } from '../engine/plan'
 import { CHARACTER_HARD_PITY, PRIMOGEMS_PER_PULL, WEAPON_HARD_PITY } from '../engine/rates'
-import type { TimelineInput } from '../engine/montecarlo'
+import type { TimelineInput, TimelineObjective } from '../engine/montecarlo'
 import { findItem, findItemExact } from '../data/items'
 import { MAX_RESOURCE, isRecord, newId, normalizeCharacter, normalizeWeapon, whole } from './persistence'
 import type { Resources } from './resources'
@@ -120,7 +120,7 @@ export function sanitizePlanner(raw: unknown): PlannerData {
     weapon: normalizeWeapon({
       pity: whole(w.pity, 0, WEAPON_HARD_PITY - 1, 0),
       fatePoints: whole(w.fatePoints, 0, 1, 0),
-      guaranteed: false,
+      guaranteed: w.guaranteed === true,
     }),
     perDay: whole(raw.perDay, 0, MAX_PER_DAY, 0),
     fatesPerPhase: whole(raw.fatesPerPhase, 0, MAX_FATES_PER_PHASE, 0),
@@ -256,14 +256,15 @@ export function buildTimeline(data: PlannerData, slots: readonly PhaseSlot[], no
     weapon: data.weapon,
     slots: slots.map((slot) => {
       const income = incomeOf(data, slot, now)
-      const objectives: { id: string; kind: ObjectiveKind; copies: number }[] = []
+      const objectives: TimelineObjective[] = []
       for (const o of data.objectives) {
         if (o.slot !== slot.id) continue
         let have = 0
+        let inCollection = 0
         let by: ObjectiveNeed['by'] = null
         const itemId = resolvedItemId(o)
         if (itemId !== null) {
-          const inCollection = owned(o.kind, itemId)
+          inCollection = owned(o.kind, itemId)
           const inPlan = reached.get(itemId) ?? 0
           have = Math.max(inCollection, inPlan)
           by = have === 0 ? null : inPlan > inCollection ? 'plan' : 'collection'
@@ -271,7 +272,12 @@ export function buildTimeline(data: PlannerData, slots: readonly PhaseSlot[], no
         }
         const need = Math.max(0, o.copies - have)
         needs.set(o.id, { have, need, by })
-        if (need > 0) objectives.push({ id: o.id, kind: o.kind, copies: need })
+        if (need === 0) continue
+        // Known item: the engine counts the copies from the collection and shares them between the objectives on that item,
+        // so a copy missed by an earlier objective is still to get (the chance of "C1 later" is then the real one, not a
+        // "one more copy, supposing the earlier objective succeeded"). Unknown item: it stands alone.
+        if (itemId !== null) objectives.push({ id: o.id, kind: o.kind, copies: o.copies - inCollection, item: String(itemId) })
+        else objectives.push({ id: o.id, kind: o.kind, copies: need })
       }
       return { income: income.primogems + income.fates * PRIMOGEMS_PER_PULL, objectives }
     }),

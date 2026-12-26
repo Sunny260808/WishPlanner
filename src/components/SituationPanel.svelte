@@ -90,6 +90,15 @@
       checked={weapon.fatePoints === 1}
       onchange={(on) => onWeapon({ fatePoints: on ? 1 : 0 })}
     />
+
+    <div class="group">
+      <Toggle
+        label="Prochain 5★ : arme vedette garantie"
+        hint="Ton dernier 5★ arme était une arme permanente. Cette garantie reste quand la bannière change, contrairement au point de destin."
+        checked={weapon.guaranteed}
+        onchange={(guaranteed) => onWeapon({ guaranteed })}
+      />
+    </div>
   </section>
 {/if}
 

@@ -23,6 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 
-# Local working notes: never published
+# Local working notes and tooling (separate working copies, settings): never published
 docs/
 /CLAUDE.md
+/.claude/

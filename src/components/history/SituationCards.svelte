@@ -40,7 +40,7 @@
       <article class="card">
         <h3>Bannière personnage</h3>
         <p class="big">
-          {#if !analysis.character.pityIsExact}<span class="atleast" title="Aucun 5★ dans l’historique : le compteur réel est peut-être plus haut.">au moins</span>{/if}
+          {#if !analysis.character.pityIsExact}<span class="atleast" title={analysis.character.unrecognisedSinceFive > 0 ? 'Des vœux récents portent sur un objet inconnu du site : le compteur réel peut être différent.' : 'Aucun 5★ dans l’historique : le compteur réel est peut-être plus haut.'}>au moins</span>{/if}
           <strong>{analysis.character.currentPity}</strong>
           <span class="of">/ {PITY_SCALE.character.hard}</span>
         </p>
@@ -65,7 +65,7 @@
       <article class="card">
         <h3>Bannière arme</h3>
         <p class="big">
-          {#if !analysis.weapon.pityIsExact}<span class="atleast" title="Aucun 5★ dans l’historique : le compteur réel est peut-être plus haut.">au moins</span>{/if}
+          {#if !analysis.weapon.pityIsExact}<span class="atleast" title={analysis.weapon.unrecognisedSinceFive > 0 ? 'Des vœux récents portent sur un objet inconnu du site : le compteur réel peut être différent.' : 'Aucun 5★ dans l’historique : le compteur réel est peut-être plus haut.'}>au moins</span>{/if}
           <strong>{analysis.weapon.currentPity}</strong>
           <span class="of">/ {PITY_SCALE.weapon.hard}</span>
         </p>
@@ -75,6 +75,10 @@
           <li class:good={analysis.weapon.state.fatePoints === 1}>
             Point de destin : {analysis.weapon.state.fatePoints} / 1
             {#if !analysis.weapon.state.fateIsCertain}<small>à confirmer</small>{/if}
+          </li>
+          <li class:good={analysis.weapon.state.guaranteed} title="Après un 5★ arme permanent, le suivant est une arme vedette. Cette garantie reste d’une bannière à l’autre.">
+            {analysis.weapon.state.guaranteed ? 'Prochain 5★ : arme vedette garantie' : 'Prochain 5★ : 75 % vedette'}
+            {#if !analysis.weapon.state.guaranteeIsCertain}<small>à confirmer</small>{/if}
           </li>
           {#if analysis.weapon.unrecognised > 0}
             <li class="warn">{analysis.weapon.unrecognised} vœux non identifiés</li>

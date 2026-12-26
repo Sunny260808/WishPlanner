@@ -1,0 +1,117 @@
+# Weekly check of the embedded game data (banner calendar and names). When the public sources changed, it opens a
+# pull request for a human to review. It NEVER publishes anything by itself: the site only changes when that pull
+# request is merged (which then triggers deploy.yml).
+#
+# One-time setup in the repository: Settings > Actions > General > Workflow permissions >
+#   tick "Allow GitHub Actions to create and approve pull requests".
+# Run it by hand: Actions tab > "Update game data" > "Run workflow".
+#
+# Security notes:
+# - The downloaded data comes from third-party sources, so the steps that handle it run WITHOUT the repository token:
+#   the checkout keeps no credentials and the token only exists in the very last step.
+# - Only official `actions/*` actions, pinned to the exact commit of a released version; the GitHub CLI (`gh`) that
+#   opens the pull request is already installed on the runner.
+# - Nothing downloaded is executed: scripts/update_data.mjs only reads it as JSON (see the header of that file).
+name: Update game data
+
+on:
+  schedule:
+    - cron: '23 5 * * 1' # every Monday, 05:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Get the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+
+      - name: Install dependencies (no install scripts)
+        run: npm ci --ignore-scripts
+
+      - name: Refresh the data
+        shell: bash
+        run: npm run update-data 2>&1 | tee "$RUNNER_TEMP/update-data.log"
+
+      - name: Did anything change?
+        id: diff
+        shell: bash
+        run: |
+          changed="$(git status --porcelain)"
+          if [ -z "$changed" ]; then
+            echo "Nothing changed: the data is already up to date."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "$changed"
+          # Only the two data files may change. Anything else means something unexpected happened: stop here.
+          unexpected="$(echo "$changed" | grep -vcE '^ M src/data/(items|banners)\.json$' || true)"
+          if [ "$unexpected" != "0" ]; then
+            echo "::error::Unexpected changes outside src/data/items.json and src/data/banners.json."
+            exit 1
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Tests
+        if: steps.diff.outputs.changed == 'true'
+        run: npm test
+
+      - name: Type check
+        if: steps.diff.outputs.changed == 'true'
+        run: npm run check
+
+      - name: Build
+        if: steps.diff.outputs.changed == 'true'
+        run: npm run build
+
+      - name: Open or update the pull request
+        if: steps.diff.outputs.changed == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          branch=data/auto-update
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$branch"
+          git add src/data/items.json src/data/banners.json
+          git commit -m "Update game data ($(date -u +%F))"
+          # The branch belongs to this workflow: a newer run simply replaces an older, unmerged one.
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GH_REPO}.git" "$branch"
+          {
+            echo "Automatic refresh of the embedded data (banner calendar and names), made by the weekly workflow."
+            echo
+            echo "The tests, the type check and the build passed on this data. **Nothing is published until this pull request is merged.**"
+            echo
+            echo "What to check: open the **Files changed** tab. You should only see new banner phases and/or new names."
+            echo
+            echo '```text'
+            tail -n 6 "$RUNNER_TEMP/update-data.log"
+            echo
+            git diff --stat HEAD~1 HEAD
+            echo '```'
+          } > "$RUNNER_TEMP/pr-body.md"
+          if [ "$(gh pr list --head "$branch" --state open --json number --jq 'length')" = "0" ]; then
+            gh pr create --base main --head "$branch" --title "Update game data" --body-file "$RUNNER_TEMP/pr-body.md"
+          else
+            gh pr edit "$branch" --body-file "$RUNNER_TEMP/pr-body.md"
+          fi

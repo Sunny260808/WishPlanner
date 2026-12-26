@@ -46,6 +46,8 @@ export interface BannerAnalysis {
   readonly pityIsExact: boolean
   /** Some pulls could not be identified (new item, unreadable id): pity may be off by their count. */
   readonly unrecognised: number
+  /** How many of them came after the last 5★ we could see. One of those may itself have been a 5★: the pity is then unreliable. */
+  readonly unrecognisedSinceFive: number
   readonly firstTime: string | null
   readonly lastTime: string | null
 }
@@ -62,6 +64,13 @@ export interface WeaponState {
   readonly fatePoints: 0 | 1
   /** False when the history cannot tell whether the last featured weapon was the chosen one. */
   readonly fateIsCertain: boolean
+  /**
+   * The next 5★ weapon is a featured one for sure: the last 5★ weapon, on whatever banner, was a permanent one. Unlike the
+   * fate point, this does not reset when the banner changes.
+   */
+  readonly guaranteed: boolean
+  /** False when there is no 5★ weapon to read it from, or the last one is an item we do not know (so not known to be permanent). */
+  readonly guaranteeIsCertain: boolean
   /** The banner the fate points refer to is no longer running (history older than the current banner). */
   readonly fateIsStale: boolean
 }
@@ -117,6 +126,7 @@ function readBasics(banner: BannerId, pulls: readonly Pull[]): Basics {
       currentPity: counter,
       pityIsExact: fives.length > 0 && unrecognisedSinceFive === 0,
       unrecognised,
+      unrecognisedSinceFive,
       firstTime: pulls.length > 0 ? pulls[0].time : null,
       lastTime: pulls.length > 0 ? pulls[pulls.length - 1].time : null,
     },
@@ -253,7 +263,16 @@ export function analyzeWeapon(pulls: readonly Pull[], now: number = Date.now()):
   }
   const certain = possible.size === 1
   const fatePoints = (possible.has(0) ? 0 : 1) as 0 | 1
-  return { ...analysis, fiveStars, state: { fatePoints, fateIsCertain: certain, fateIsStale: stale } }
+
+  // The "featured weapon guaranteed" flag follows the very last 5★ weapon, whatever its banner (it carries over).
+  const last = classified[classified.length - 1]
+  const guaranteed = last !== undefined && !last.kind.featured
+  const guaranteeIsCertain = last !== undefined && itemFromStored(last.pull.item) !== undefined && analysis.unrecognisedSinceFive === 0
+  return {
+    ...analysis,
+    fiveStars,
+    state: { fatePoints, fateIsCertain: certain, fateIsStale: stale, guaranteed, guaranteeIsCertain },
+  }
 }
 
 // ---- Standard banner ----------------------------------------------------------------------------------------------

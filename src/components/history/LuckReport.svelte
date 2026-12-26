@@ -1,6 +1,6 @@
 <script lang="ts">
   // "Bilan de chance": compares the pulls made with what the game's rates would give on average.
-  import { LUCK_WORDS, luckVerdict, type LuckVerdict } from '../../history/luck'
+  import { LUCK_WORDS, luckVerdict, shareOfPlayers, type LuckVerdict } from '../../history/luck'
   import { BANNER_NAMES } from '../../history/types'
   import { history } from '../../state/history.svelte'
 
@@ -15,8 +15,7 @@
   }
 
   const one = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-  const NBSP = ' '
-  const percentText = (p: number) => `${Math.round(p * 100)}${NBSP}%`
+  const percentText = shareOfPlayers
 
   /** The 50/50 verdict compares the wins with what was expected, in units of the usual spread. */
   const fifty = $derived.by(() => {

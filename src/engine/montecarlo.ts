@@ -8,7 +8,10 @@
 //  - Income of a phase arrives during the phase and can be spent at its end (a player can always wait for the last day).
 //  - In each phase, objectives are chased in priority order, one wish at a time, until obtained or until the wallet
 //    cannot pay another wish. A failed objective drains the wallet; the next ones then start from what is left.
-//  - Pity and guarantees carry over between phases. Weapon fate points are lost when a new weapon banner starts.
+//  - Pity and guarantees carry over between phases. When a new weapon banner starts, the fate point is lost but the
+//    "next 5★ is a featured weapon" guarantee (earned by a permanent 5★) is kept: it does not belong to one banner.
+//  - Objectives on the same item share their copies: what an earlier objective got counts for the later one, and what it
+//    missed is still to get (C0 now, then C1 later = two copies in total, not "one more after a success").
 //
 // Two passes with the same random numbers per replay:
 //  - "real": the wallet is a hard limit. Gives the chance of each objective, of everything, and the wallet over time.
@@ -30,8 +33,13 @@ import { PRIMOGEMS_PER_PULL } from './rates'
 export interface TimelineObjective {
   readonly id: string
   readonly kind: ObjectiveKind
-  /** Wanted copies: 1 = C0 / R1. */
+  /**
+   * Wanted copies: 1 = C0 / R1. Counted from the situation at the start of the plan. With `item`, it is the total to hold
+   * on that item, so copies obtained by an earlier objective on the same item already count.
+   */
   readonly copies: number
+  /** Which item the objective is about, when known. Objectives with the same kind and `item` share their copies. */
+  readonly item?: string
 }
 
 export interface TimelineSlot {
@@ -219,6 +227,9 @@ interface CompiledPlan {
   readonly kind: Uint8Array
   readonly copies: Uint8Array
   readonly slotOf: Int32Array
+  /** Objectives that share an item share a group number; -1 = an item of its own. */
+  readonly group: Int32Array
+  readonly groupCount: number
   readonly ids: readonly string[]
   readonly characterPity: number
   readonly characterState: number
@@ -245,6 +256,8 @@ function compilePlan(input: TimelineInput): CompiledPlan {
   const kind = new Uint8Array(objectiveCount)
   const copies = new Uint8Array(objectiveCount)
   const slotOf = new Int32Array(objectiveCount)
+  const group = new Int32Array(objectiveCount).fill(-1)
+  const groupOf = new Map<string, number>()
   const ids: string[] = []
   let o = 0
   slots.forEach((slot, s) => {
@@ -257,6 +270,15 @@ function compilePlan(input: TimelineInput): CompiledPlan {
       kind[o] = objective.kind === 'character' ? 0 : 1
       copies[o] = objective.copies
       slotOf[o] = s
+      if (objective.item !== undefined) {
+        const key = `${objective.kind}:${objective.item}`
+        let g = groupOf.get(key)
+        if (g === undefined) {
+          g = groupOf.size
+          groupOf.set(key, g)
+        }
+        group[o] = g
+      }
       ids.push(objective.id)
       o++
     }
@@ -274,6 +296,8 @@ function compilePlan(input: TimelineInput): CompiledPlan {
     kind,
     copies,
     slotOf,
+    group,
+    groupCount: groupOf.size,
     ids,
     characterPity: c.pity,
     characterState: c.state,
@@ -306,26 +330,31 @@ function playRun(
   debt: boolean,
   record: Recorder | null,
   run: number,
+  copiesOf: Int32Array,
 ): number {
   character.pity = plan.characterPity
   character.state = plan.characterState
   weapon.pity = plan.weaponPity
   weapon.state = plan.weaponState
+  copiesOf.fill(0)
 
   let wallet = plan.wallet
   let low = Infinity
   let o = 0
   for (let s = 0; s < plan.slotCount; s++) {
     wallet += plan.income[s]
-    // A new weapon banner starts: the fate point is lost, the pity counter is kept.
-    if (s > 0) weapon.state = 0
+    // A new weapon banner starts: the fate point is lost; the pity counter and the "featured weapon guaranteed" flag
+    // (state bit 0) are kept. The flag follows the last 5★ weapon, whatever the banner it came from.
+    if (s > 0) weapon.state &= 1
     if (record) record.before[s * record.runs + run] = wallet
 
     const end = plan.objectiveStart[s + 1]
     for (; o < end; o++) {
       const track = plan.kind[o] === 0 ? character : weapon
       const wanted = plan.copies[o]
-      let got = 0
+      const g = plan.group[o]
+      // Copies of the same item already got by an earlier objective count here; a missed copy is still to get.
+      let got = g >= 0 ? copiesOf[g] : 0
       let spent = 0
       while (got < wanted && spent < MAX_PULLS_PER_OBJECTIVE) {
         if (!debt && wallet < PRIMOGEMS_PER_PULL) break
@@ -334,6 +363,7 @@ function playRun(
         if (wallet < low) low = wallet
         if (pullOnce(track, rng) === 1) got++
       }
+      if (g >= 0) copiesOf[g] = got
       if (record) record.ok[o] = got >= wanted ? 1 : 0
     }
     if (record) record.after[s * record.runs + run] = wallet
@@ -364,6 +394,7 @@ export function simulateTimeline(input: TimelineInput, options: SimulationOption
   const rng = new Rng()
   const character: Track = { pity: 0, state: 0, banner: CHARACTER }
   const weapon: Track = { pity: 0, state: 0, banner: WEAPON }
+  const copiesOf = new Int32Array(plan.groupCount)
 
   // Pass 1: the wallet is a hard limit.
   const recorder: Recorder = {
@@ -377,7 +408,7 @@ export function simulateTimeline(input: TimelineInput, options: SimulationOption
   let all = 0
   for (let run = 0; run < runs; run++) {
     rng.seed(seed, run)
-    playRun(plan, character, weapon, rng, false, recorder, run)
+    playRun(plan, character, weapon, rng, false, recorder, run, copiesOf)
     let sofar = true
     for (let o = 0; o < plan.objectiveCount; o++) {
       if (recorder.ok[o] === 1) done[o]++
@@ -391,7 +422,7 @@ export function simulateTimeline(input: TimelineInput, options: SimulationOption
   const need = new Int32Array(runs)
   for (let run = 0; run < runs; run++) {
     rng.seed(seed, run)
-    const low = playRun(plan, character, weapon, rng, true, null, run)
+    const low = playRun(plan, character, weapon, rng, true, null, run, copiesOf)
     need[run] = low < 0 ? Math.ceil(-low / PRIMOGEMS_PER_PULL) : 0
   }
   need.sort()

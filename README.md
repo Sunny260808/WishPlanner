@@ -4,6 +4,8 @@ A decision aid for **Genshin Impact** wishes: *"is it realistic to get this char
 
 An unofficial fan project, **not affiliated with HoYoverse**. It complements tools such as paimon.moe and Genshin Optimizer; it does not replace them.
 
+**Live site: <https://sunny260808.github.io/WishPlanner/>**
+
 > The interface is in **French**; the code and its comments are in English.
 
 ## What it does
@@ -34,6 +36,11 @@ npm run dev
 | `npm test` | tests (Vitest) |
 | `npm run check` | type checking |
 | `npm run update-data` | refreshes the banner calendar and the names (safe download, with a fallback to the previous files) |
+
+## Publishing and data updates
+- **Publishing**: every push to `main` runs `.github/workflows/deploy.yml`, which runs the tests, the type check and the build, and only then publishes the site on GitHub Pages.
+- **Data updates**: `.github/workflows/update-data.yml` runs every Monday (and on demand). It runs `npm run update-data` and, if the banner calendar or the names changed, opens a pull request after the tests, the type check and the build pass. Nothing is published until that pull request is merged.
+- GitHub switches off scheduled workflows after 60 days without any activity in a public repository. If no pull request has appeared for a while and a new game version is out, re-enable the workflow in the **Actions** tab, or run it by hand.
 
 ## Data and licences
 The banner calendar comes from [TeyvatGuide](https://github.com/BTMuli/TeyvatGuide) and the names from [genshin-db](https://github.com/theBowja/genshin-db), both under the MIT licence: see `THIRD_PARTY_NOTICES.md`. Genshin Impact and its content belong to HoYoverse. No game image is bundled.

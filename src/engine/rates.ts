@@ -41,6 +41,12 @@ export const WEAPON_CHOSEN_SHARE = 0.375
 export const FATE_POINTS_NEEDED = 1
 
 // ---- Character banner: chance to win the 50/50 depending on consecutive lost 50/50 (Capturing Radiance) ----------
+/**
+ * ASSUMPTION: CHARACTER_WIN_5050[k] = chance to win the 50/50 after k lost 50/50 in a row. The game does not publish
+ * Capturing Radiance (version 5.0 and later); these values (50 %, 50 %, 75 %, 100 %) are the community's reading of it, which
+ * gives about 55 % of featured 5★ in the long run. If the real mechanism differs, every character result moves with it.
+ * The wording "modèle de la communauté" in the pages' footers must follow any change here.
+ */
 export const CHARACTER_WIN_5050: readonly number[] = [0.5, 0.5, 0.75, 1]
 
 /** Pull number (1-based) from which the character 5★ chance is raised, and the guaranteed pull. */

@@ -49,7 +49,8 @@ export function whole(value: unknown, min: number, max: number, fallback: number
 
 /**
  * A guaranteed 5★ always follows a lost 50/50, so "guaranteed" implies at least one lost; and no lost 50/50 means no guarantee.
- * Weapon: the single fate point already is the guarantee (the "guaranteed featured" flag only matters with 2 points), so it stays off.
+ * Weapon: the flag "next 5★ is a featured weapon" (after a permanent 5★) is independent of the fate point and is kept as it is:
+ * it matters when no fate point is held, and it carries over to the next weapon banner while the fate point does not.
  */
 export function normalizeCharacter(c: CharacterStart): CharacterStart {
   const lost = c.guaranteed ? Math.max(c.lost, 1) : c.lost
@@ -57,7 +58,7 @@ export function normalizeCharacter(c: CharacterStart): CharacterStart {
 }
 
 export function normalizeWeapon(w: WeaponStart): WeaponStart {
-  return { pity: w.pity, fatePoints: w.fatePoints, guaranteed: false }
+  return { pity: w.pity, fatePoints: w.fatePoints, guaranteed: w.guaranteed }
 }
 
 export function sanitize(raw: unknown): SimulationData {
@@ -94,7 +95,7 @@ export function sanitize(raw: unknown): SimulationData {
     weapon: normalizeWeapon({
       pity: whole(w.pity, 0, WEAPON_HARD_PITY - 1, 0),
       fatePoints: whole(w.fatePoints, 0, 1, 0),
-      guaranteed: false,
+      guaranteed: w.guaranteed === true,
     }),
     pullsMode: raw.pullsMode === 'resources' ? 'resources' : 'pulls',
     pulls: whole(raw.pulls, 0, MAX_PULLS, base.pulls),

@@ -148,6 +148,18 @@ export function luckVerdict(percentile: number): LuckVerdict {
   return 'very-unlucky'
 }
 
+/**
+ * A share of players as text ("42 %"), never claiming the extremes: a rounded 100 % would say nobody ever did better, and
+ * 0 % that nobody ever did worse, which no estimate can promise. Non-breaking space before the percent sign.
+ */
+export function shareOfPlayers(share: number): string {
+  const nbsp = ' '
+  const percent = share * 100
+  if (percent >= 99.5) return `plus de 99${nbsp}%`
+  if (percent < 0.5) return `moins de 1${nbsp}%`
+  return `${Math.round(percent)}${nbsp}%`
+}
+
 export const LUCK_WORDS: Record<LuckVerdict, string> = {
   'very-lucky': 'Très chanceux',
   lucky: 'Plutôt chanceux',

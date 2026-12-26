@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { BANNER_PHASES, versionStart } from '../data/calendar'
+import type { TimelineInput } from '../engine/montecarlo'
 import {
   PLANNER_KEY,
   buildTimeline,
@@ -15,7 +16,7 @@ import {
   type PlannerData,
   type PlannerObjective,
 } from './plannerData'
-import { PRECISE_RUNS, QUICK_RUNS, preciseRunsFor } from './plannerRunner'
+import { PRECISE_RUNS, PlannerRunner, QUICK_RUNS, preciseRunsFor } from './plannerRunner'
 import { DAY, formatCalendarDate, isCurrent, nextVersion, slotDays, upcomingSlots, versionPhases } from './timeline'
 
 const NOW = Date.parse('2026-12-18T00:00:00+08:00')
@@ -89,6 +90,71 @@ describe('simulation stages', () => {
     expect(preciseRunsFor(1500)).toBe(0) // not worth running again
     expect(preciseRunsFor(0)).toBe(PRECISE_RUNS)
     expect(PRECISE_RUNS).toBeGreaterThan(QUICK_RUNS)
+  })
+})
+
+describe('simulation runner (no worker here: it falls back on the page itself)', () => {
+  const input = (wishes: number): TimelineInput => ({
+    wallet: wishes * 160,
+    slots: [{ income: 0, objectives: [{ id: 'o', kind: 'character', copies: 1 }] }],
+    character: { pity: 0, guaranteed: false, lost: 0 },
+    weapon: { pity: 0, fatePoints: 0, guaranteed: false },
+  })
+  const listener = (log: { all: number; final: boolean }[], errors: string[] = []) => ({
+    onResult: (result: { all: number }, final: boolean) => log.push({ all: result.all, final }),
+    onError: (message: string) => errors.push(message),
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('answers only the latest request: an older one that is still waiting is dropped', () => {
+    vi.useFakeTimers()
+    const runner = new PlannerRunner()
+    const log: { all: number; final: boolean }[] = []
+    runner.run(input(10), listener(log)) // would give a very low chance
+    runner.run(input(400), listener(log)) // the one that must be shown
+    vi.advanceTimersByTime(2_000)
+    expect(log).toHaveLength(1)
+    expect(log[0].final).toBe(true)
+    expect(log[0].all).toBeGreaterThan(0.99)
+  })
+
+  it('shows nothing after a cancel, and still works afterwards', () => {
+    vi.useFakeTimers()
+    const runner = new PlannerRunner()
+    const log: { all: number; final: boolean }[] = []
+    runner.run(input(400), listener(log))
+    runner.cancel()
+    vi.advanceTimersByTime(2_000)
+    expect(log).toEqual([])
+    runner.run(input(400), listener(log))
+    vi.advanceTimersByTime(2_000)
+    expect(log).toHaveLength(1)
+  })
+
+  it('does not let a request that was replaced while computing report its result', () => {
+    vi.useFakeTimers()
+    const runner = new PlannerRunner()
+    const log: { all: number; final: boolean }[] = []
+    runner.run(input(10), listener(log))
+    vi.advanceTimersByTime(150) // past the typing pause: the first computation is now scheduled but has not run
+    runner.run(input(400), listener(log)) // replaces it
+    vi.advanceTimersByTime(2_000)
+    expect(log).toHaveLength(1)
+    expect(log[0].all).toBeGreaterThan(0.99)
+  })
+
+  it('says what went wrong instead of staying on "calcul en cours"', () => {
+    vi.useFakeTimers()
+    const runner = new PlannerRunner()
+    const log: { all: number; final: boolean }[] = []
+    const errors: string[] = []
+    runner.run({ ...input(10), wallet: -5 }, listener(log, errors))
+    vi.advanceTimersByTime(2_000)
+    expect(log).toEqual([])
+    expect(errors).toHaveLength(1)
   })
 })
 
@@ -196,7 +262,8 @@ describe('saved plan', () => {
       // Owning C2 (3 copies): C3 (4 copies) means one more copy.
       const { input, needs } = plan(objective({ slot: '7.3-1', id: 'x', itemId: HERO, copies: 4 }))
       expect(needs.get('x')).toEqual({ have: 3, need: 1, by: 'collection' })
-      expect(input.slots[0].objectives).toEqual([{ id: 'x', kind: 'character', copies: 1 }])
+      // The engine counts the copies from the collection (3 owned, 4 wanted = 1 to get) and knows which item it is.
+      expect(input.slots[0].objectives).toEqual([{ id: 'x', kind: 'character', copies: 1, item: String(HERO) }])
     })
 
     it('leaves out an objective that is already reached, but still reports it', () => {
@@ -212,6 +279,8 @@ describe('saved plan', () => {
 
     it('counts a later objective on the same item from where an earlier one leaves off', () => {
       // Nothing owned: C0 now, then C2 on a later phase = 1 copy now, 2 more later.
+      // (For the screen, "2 more" assumes the first objective succeeded; the engine is told the total, 3, on the same item,
+      // so that a copy the first objective missed is still to get: see montecarlo.test.ts.)
       const other = 10000002
       const { input, needs } = plan(
         objective({ slot: '7.3-1', id: 'a', itemId: other, copies: 1 }),
@@ -221,7 +290,19 @@ describe('saved plan', () => {
       expect(needs.get('a')).toEqual({ have: 0, need: 1, by: null })
       expect(needs.get('b')).toEqual({ have: 1, need: 2, by: 'plan' })
       expect(needs.get('c')).toEqual({ have: 3, need: 0, by: 'plan' }) // already covered by the objective before it
-      expect(input.slots[1].objectives).toEqual([{ id: 'b', kind: 'character', copies: 2 }])
+      expect(input.slots[0].objectives).toEqual([{ id: 'a', kind: 'character', copies: 1, item: String(other) }])
+      expect(input.slots[1].objectives).toEqual([{ id: 'b', kind: 'character', copies: 3, item: String(other) }])
+    })
+
+    it('shares copies only between objectives on the same known item', () => {
+      const { input } = plan(
+        objective({ slot: '7.3-1', id: 'a', itemId: 10000002, copies: 1 }),
+        objective({ slot: '7.3-1', id: 'b', itemId: null, name: '', copies: 2 }),
+        objective({ slot: '7.3-2', id: 'c', itemId: null, name: '', copies: 1 }),
+      )
+      // Two objectives with no known item stand alone: they must not be mixed up with each other.
+      expect(input.slots[0].objectives[1]).toEqual({ id: 'b', kind: 'character', copies: 2 })
+      expect(input.slots[1].objectives[0]).toEqual({ id: 'c', kind: 'character', copies: 1 })
     })
 
     it('knows an item from its full name typed on a phase that is not announced yet', () => {

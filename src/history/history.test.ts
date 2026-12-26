@@ -6,11 +6,11 @@ import { findItem, itemLabel } from '../data/items'
 import { analyzeCharacter, analyzeHistory, analyzeWeapon } from './analysis'
 import { decodeBanner, encodeBanner } from './codec'
 import { normalizeTime } from './common'
-import { LUCK_WORDS, luckOf, luckPercentile, luckVerdict, sumLaw, waitingLaw } from './luck'
+import { LUCK_WORDS, luckOf, luckPercentile, luckVerdict, shareOfPlayers, sumLaw, waitingLaw } from './luck'
 import { mergeBanners, mergePulls } from './merge'
 import { parseHistoryText } from './parse'
 import { prefillFrom } from './prefill'
-import { createProfile, deserialize, serialize, type HistoryData } from './profiles'
+import { HISTORY_BACKUP_KEY, HISTORY_KEY, createProfile, deserialize, loadHistory, readHistory, serialize, type HistoryData } from './profiles'
 import { ImportError, emptyBanners, type Pull } from './types'
 import { CHARACTER_5STAR, WEAPON_5STAR, meanPullsPer5Star } from '../engine/rates'
 
@@ -209,6 +209,27 @@ describe('merging histories', () => {
     expect(mergePulls(twice.slice(0, 1), twice).added).toBe(1)
   })
 
+  it('does not count twice an item the table does not know, spelled differently by two apps', () => {
+    // paimon.moe writes a slug and may not state the rarity; UIGF writes the display name and the rarity.
+    const fromPaimon = [pull('2026-12-20 20:00:00', 0, '~brand_new_hero')]
+    const fromUigf = [pull('2026-12-20 20:00:00', 5, '~Brand New Hero')]
+    const merged = mergePulls(fromPaimon, fromUigf)
+    expect(merged.added).toBe(0)
+    expect(merged.pulls).toHaveLength(1)
+    // Either way round, and the one that knows the rarity wins (a 5★ must not stay an "unidentified" pull).
+    expect(merged.pulls[0].rarity).toBe(5)
+    const reversed = mergePulls(fromUigf, fromPaimon)
+    expect(reversed.added).toBe(0)
+    expect(reversed.pulls).toEqual(fromUigf)
+  })
+
+  it('still tells two different unknown items apart, and two real copies in one second', () => {
+    const one = [pull('2026-12-20 20:00:00', 5, '~Brand New Hero')]
+    expect(mergePulls(one, [pull('2026-12-20 20:00:00', 5, '~Another Hero')]).added).toBe(1)
+    const twice = [pull('2026-12-20 20:00:00', 5, '~Brand New Hero'), pull('2026-12-20 20:00:00', 5, '~brand_new_hero')]
+    expect(mergePulls(one, twice).added).toBe(1)
+  })
+
   it('merges every banner and reports known pulls', () => {
     const existing = emptyBanners()
     existing.character = a.slice()
@@ -230,6 +251,16 @@ describe('compact storage', () => {
     expect(decodeBanner({ t: 0, p: [[0, 9], 'bad', [1, 3]] })).toHaveLength(1)
   })
 
+  it('drops only a pull whose time is damaged, never the whole banner', () => {
+    const good = [pull('2024-01-01 10:00:00', 3), pull('2024-01-01 10:00:05', 4, '10000002')]
+    const encoded = encodeBanner(good)
+    // A huge or negative step would make Date.toISOString throw: the pull is skipped, the others survive.
+    const damaged = { t: encoded.t, p: [encoded.p[0], [1e20, 3], encoded.p[1], [-1e12, 3]] }
+    expect(decodeBanner(damaged)).toEqual(good)
+    expect(decodeBanner({ t: 1e20, p: [[0, 3]] })).toEqual([])
+    expect(decodeBanner({ t: -5, p: [[0, 3]] })).toEqual([])
+  })
+
   it('resolves an item that was unknown at import time but is known now', () => {
     const decoded = decodeBanner({ t: 1_700_000_000, p: [[0, 0, '~Jean']] })
     expect(decoded[0]).toMatchObject({ rarity: 5, item: String(JEAN) })
@@ -245,6 +276,46 @@ describe('compact storage', () => {
     expect(deserialize('{"profiles": 5}')).toEqual({ profiles: [], activeId: null })
     expect(deserialize('][')).toEqual({ profiles: [], activeId: null })
     expect(deserialize(null)).toEqual({ profiles: [], activeId: null })
+  })
+
+  it('keeps the good profiles when one is damaged, and says so', () => {
+    const a = createProfile('A')
+    const b = createProfile('B')
+    const data: HistoryData = { profiles: [a, b], activeId: b.id }
+    const raw = JSON.parse(serialize(data)) as { profiles: unknown[] }
+    // One entry that is not a profile at all, one whose banner holds a damaged date.
+    raw.profiles.splice(1, 0, 'garbage')
+    ;(raw.profiles[2] as { banners: Record<string, unknown> }).banners.character = { t: 1e20, p: [[0, 3]] }
+    const reading = readHistory(JSON.stringify(raw))
+    expect(reading.data.profiles.map((p) => p.name)).toEqual(['A', 'B'])
+    expect(reading.data.activeId).toBe(b.id)
+    expect(reading.unreadable).toBe(1) // the garbage entry; the damaged date alone loses nothing else
+    expect(readHistory(serialize(data)).unreadable).toBe(0)
+    expect(readHistory(null).unreadable).toBe(0)
+    expect(readHistory('][').unreadable).toBe(1)
+  })
+
+  it('puts an unreadable save aside before anything can overwrite it', () => {
+    const store = new Map<string, string>()
+    const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) }
+    // Untouched when everything is readable.
+    store.set(HISTORY_KEY, serialize({ profiles: [createProfile('A')], activeId: null }))
+    expect(loadHistory(storage).profiles).toHaveLength(1)
+    expect(store.has(HISTORY_BACKUP_KEY)).toBe(false)
+    // A broken save is copied first, then the page starts empty.
+    store.set(HISTORY_KEY, '{"profiles": [ {"id": "x"}, ')
+    expect(loadHistory(storage)).toEqual({ profiles: [], activeId: null })
+    expect(store.get(HISTORY_BACKUP_KEY)).toBe('{"profiles": [ {"id": "x"}, ')
+    // A storage that refuses to write, or cannot write at all, must not break reading.
+    expect(loadHistory({ getItem: () => '][' })).toEqual({ profiles: [], activeId: null })
+    expect(
+      loadHistory({
+        getItem: () => '][',
+        setItem: () => {
+          throw new Error('quota')
+        },
+      }),
+    ).toEqual({ profiles: [], activeId: null })
   })
 })
 
@@ -323,18 +394,40 @@ describe('weapon banner reading', () => {
 
   it('starts every banner with no fate point', () => {
     const result = analyzeWeapon(run(inPrevious, 40, current.up5[0]), now)
-    expect(result.state).toEqual({ fatePoints: 0, fateIsCertain: true, fateIsStale: false })
+    expect(result.state).toMatchObject({ fatePoints: 0, fateIsCertain: true, fateIsStale: false })
     expect(result.currentPity).toBe(0)
   })
 
   it('gives a fate point after a permanent weapon and clears it with the next featured one', () => {
     const afterStandard = analyzeWeapon([...run(inCurrent, 50, AMOS)], now)
     expect(afterStandard.fiveStars[0].status).toBe('standard')
-    expect(afterStandard.state).toEqual({ fatePoints: 1, fateIsCertain: true, fateIsStale: false })
+    expect(afterStandard.state).toMatchObject({ fatePoints: 1, fateIsCertain: true, fateIsStale: false })
 
     const thenFeatured = analyzeWeapon([...run(inCurrent, 50, AMOS), ...run(inCurrent, 20, current.up5[0])], now)
     expect(thenFeatured.fiveStars[1].status).toBe('featured')
-    expect(thenFeatured.state).toEqual({ fatePoints: 0, fateIsCertain: true, fateIsStale: false })
+    expect(thenFeatured.state).toMatchObject({ fatePoints: 0, fateIsCertain: true, fateIsStale: false })
+  })
+
+  it('knows a featured weapon is guaranteed after a permanent one, and that this carries over a banner change', () => {
+    // A phase whose featured weapons are all in the item table (the very latest ones may not be yet).
+    const known = [...phases302].reverse().find((p) => p.up5.every((id) => findItem({ id, kind: 'weapon' }) !== undefined)) as BannerPhase
+    expect(known).toBeDefined()
+    const inKnown = clock(known.start + 6 * HOUR)
+
+    // The last 5★ weapon was permanent, on an OLDER banner: the guarantee is still there now (the fate point is not).
+    const carried = analyzeWeapon(run(inPrevious, 50, AMOS), now)
+    expect(carried.state).toMatchObject({ guaranteed: true, guaranteeIsCertain: true, fatePoints: 0 })
+
+    // A featured one after it clears the guarantee.
+    const cleared = analyzeWeapon([...run(inPrevious, 50, AMOS), ...run(inKnown, 20, known.up5[0])], now)
+    expect(cleared.state).toMatchObject({ guaranteed: false, guaranteeIsCertain: true })
+
+    // Nothing to read it from: not guaranteed, but not known either.
+    expect(analyzeWeapon(run(inCurrent, 20, null), now).state).toMatchObject({ guaranteed: false, guaranteeIsCertain: false })
+
+    // The last 5★ is an item the table does not know: we cannot say it was permanent.
+    const unknown = analyzeWeapon([pull(inCurrent, 5, '~Arme Toute Neuve')], now)
+    expect(unknown.state).toMatchObject({ guaranteed: false, guaranteeIsCertain: false })
   })
 
   it('cannot tell whether a lone featured weapon was the chosen one', () => {
@@ -399,6 +492,16 @@ describe('luck report', () => {
     expect(luck.overall?.count).toBe(3)
   })
 
+  it('never claims the extremes when telling the share of players', () => {
+    const plain = (text: string) => text.replace(/\u00a0/g, ' ')
+    expect(plain(shareOfPlayers(0.42))).toBe('42 %')
+    expect(plain(shareOfPlayers(0.9951))).toBe('plus de 99 %')
+    expect(plain(shareOfPlayers(1))).toBe('plus de 99 %')
+    expect(plain(shareOfPlayers(0.0004))).toBe('moins de 1 %')
+    expect(plain(shareOfPlayers(0))).toBe('moins de 1 %')
+    expect(plain(shareOfPlayers(0.994))).toBe('99 %')
+  })
+
   it('stays silent about luck with too little data', () => {
     const history = analyzeHistory({ ...emptyBanners(), character: run('2025-01-01 10:00:00', 40, JEAN) })
     const luck = luckOf(history.character, history.weapon, history.standard)
@@ -416,5 +519,44 @@ describe('hand-over to the Simulation', () => {
     expect(prefill.character).toEqual({ pity: 89, guaranteed: true, lost: 1 })
     expect(prefill.weapon.guaranteed).toBe(false)
     expect(prefill.notes.length).toBeGreaterThan(0)
+  })
+
+  it('hands over the featured-weapon guarantee read from the history', () => {
+    const current = phases302[phases302.length - 1]
+    const now = current.start + 24 * HOUR
+    const when = clock(current.start + 6 * HOUR)
+    const history = analyzeHistory({ ...emptyBanners(), weapon: run(when, 50, AMOS) }, now)
+    expect(prefillFrom(history).weapon).toEqual({ pity: 0, fatePoints: 1, guaranteed: true })
+  })
+
+  it('names the real cause when the counter cannot be trusted', () => {
+    const phase = modernCharacterPhases[1]
+    const t = clock(phase.start + 24 * HOUR)
+    // Only the character banner is under test (the empty weapon banner has its own, different, note).
+    const note = (history: ReturnType<typeof analyzeHistory>) =>
+      prefillFrom(history)
+        .notes.filter((line) => line.startsWith('Personnage') || line.startsWith('Le compteur'))
+        .join('\n')
+
+    // A pull of an item the table does not know, after the last 5★ (a brand new 5★ without a stated rarity): NOT "no 5★ at all".
+    const unknownNewest = analyzeHistory({ ...emptyBanners(), character: [...run(t, 9, JEAN), pull(t, 0, '~brand_new_hero')] }, phase.start + 48 * HOUR)
+    const unknownText = note(unknownNewest)
+    expect(unknownText).toContain('objet que le site ne connaît pas encore')
+    expect(unknownText).not.toContain('aucun 5★ dans l’historique')
+
+    // Really no 5★ at all: the other message.
+    const noFive = analyzeHistory({ ...emptyBanners(), character: run(t, 25, null) }, phase.start + 48 * HOUR)
+    expect(note(noFive)).toContain('aucun 5★ dans l’historique')
+    expect(note(noFive)).not.toContain('ne connaît pas encore')
+
+    // An older unknown pull (before a known 5★) only softens the guarantee, it does not make the counter wrong.
+    const older = analyzeHistory({ ...emptyBanners(), character: [pull(t, 0, '~brand_new_hero'), ...run(t, 9, JEAN), ...run(t, 5, null)] }, phase.start + 48 * HOUR)
+    expect(older.character.pityIsExact).toBe(true)
+    expect(note(older)).toContain('plus ancien')
+    expect(note(older)).not.toContain('ne connaît pas encore')
+
+    // A clean history raises no doubt about the character counter (only the usual remark about the hidden Capturing Radiance one).
+    const clean = analyzeHistory({ ...emptyBanners(), character: [...run(t, 9, JEAN), ...run(t, 5, null)] }, phase.start + 48 * HOUR)
+    expect(prefillFrom(clean).notes.some((line) => line.startsWith('Personnage'))).toBe(false)
   })
 })

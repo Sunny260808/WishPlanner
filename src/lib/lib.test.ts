@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { solvePlan } from '../engine/plan'
 import { SIGNIFICANT_GAIN, THRESHOLD_PROBABILITIES, analyzePlan, readAt, type PlanInput } from './analysis'
 import { chartDomain } from './chart'
-import { formatInteger, formatPercent, formatPoints, formatPrimogems, formatPulls } from './format'
+import { asEstimate, formatInteger, formatPercent, formatPoints, formatPrimogems, formatPulls } from './format'
 import { describePlan, levelLabel } from './labels'
 import { STORAGE_KEY, defaultData, loadData, normalizeCharacter, sanitize, saveData } from './persistence'
 import { pityHint } from './pity'
@@ -21,6 +21,18 @@ describe('format', () => {
     expect(plain(formatPercent(0.0001))).toBe('< 0,1 %')
     expect(plain(formatPercent(0.9999))).toBe('> 99,9 %')
     expect(plain(formatPercent(0.5))).toBe('50,0 %')
+  })
+  it('never shows a simulated probability as a promise of 0 % or 100 %', () => {
+    // A simulation that saw nothing (or everything) has not proved "never" (or "always"): the edge is moved just inside.
+    expect(asEstimate(0)).toBeGreaterThan(0)
+    expect(asEstimate(1)).toBeLessThan(1)
+    expect(plain(formatPercent(asEstimate(0)))).toBe('< 0,1 %')
+    expect(plain(formatPercent(asEstimate(1)))).toBe('> 99,9 %')
+    // Anything in between is untouched, and so are values already at a believable edge.
+    expect(asEstimate(0.4242)).toBe(0.4242)
+    expect(asEstimate(0.0003)).toBe(0.0003)
+    expect(asEstimate(-0.1)).toBe(asEstimate(0))
+    expect(asEstimate(1.2)).toBe(asEstimate(1))
   })
   it('formats gains, pulls and primogems', () => {
     expect(plain(formatPoints(0.0267))).toBe('+2,7 pts')
@@ -147,7 +159,10 @@ describe('persistence', () => {
     expect(data.objectives.map((o) => [o.kind, o.copies])).toEqual([['weapon', 5], ['character', 1]])
     expect(data.objectives[1].id).toBe('x')
     expect(data.character).toEqual({ pity: 89, guaranteed: true, lost: 1 })
-    expect(data.weapon).toEqual({ pity: 0, fatePoints: 1, guaranteed: false })
+    // The "featured weapon guaranteed" flag is kept as saved (it is independent of the fate point).
+    expect(data.weapon).toEqual({ pity: 0, fatePoints: 1, guaranteed: true })
+    expect(sanitize({ weapon: { guaranteed: 'yes' } }).weapon.guaranteed).toBe(false)
+    expect(sanitize({ weapon: {} }).weapon).toEqual({ pity: 0, fatePoints: 0, guaranteed: false })
     expect(data.pullsMode).toBe('resources')
     expect(data.pulls).toBe(5000)
     expect(data.resources).toEqual({ primogems: 0, genesis: 6, fates: 0 })
