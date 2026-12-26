@@ -5,6 +5,8 @@
   import ExtraTable from '../components/planner/ExtraTable.svelte'
   import IncomeCard from '../components/planner/IncomeCard.svelte'
   import PlannerVerdict from '../components/planner/PlannerVerdict.svelte'
+  import ShareCard from '../components/planner/ShareCard.svelte'
+  import SharedPlanNotice from '../components/planner/SharedPlanNotice.svelte'
   import Timeline from '../components/planner/Timeline.svelte'
   import WalletCard from '../components/planner/WalletCard.svelte'
   import WalletChart from '../components/planner/WalletChart.svelte'
@@ -79,6 +81,8 @@
     <p>Atteindras-tu ce que tu vises avant la fin de chaque bannière ? Ton plan est joué des milliers de fois, avec ton revenu.</p>
   </div>
 
+  <SharedPlanNotice />
+
   <div class="layout">
     <aside class="side">
       {#if planner.fromHistory}
@@ -108,6 +112,7 @@
         onWeapon={(patch) => planner.setWeapon(patch)}
         emptyHint="Ajoute un objectif dans la frise : la situation de la bannière concernée (pity, garantie) s’affichera ici."
       />
+      {#if planner.placed.length > 0}<ShareCard />{/if}
       <button type="button" class="reset" class:armed={confirmReset} onclick={reset}>
         {confirmReset ? 'Confirmer : tout remettre à zéro' : 'Réinitialiser la page'}
       </button>

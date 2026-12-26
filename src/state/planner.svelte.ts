@@ -29,6 +29,7 @@ import {
   normalizeCharacter,
   normalizeWeapon,
 } from '../lib/persistence'
+import { isBlankPlan, loadSetAside, saveSetAside, sharedPartOf, withSharedPlan, type SharedPlan } from '../lib/shareLink'
 import type { Resources } from '../lib/resources'
 import { upcomingSlots, type PhaseSlot } from '../lib/timeline'
 import { history } from './history.svelte'
@@ -57,6 +58,9 @@ class Planner {
   comparison = $state.raw<Comparison | null>(null)
   /** Set after "use my history": where the starting situation came from, and what is uncertain in it. */
   fromHistory = $state.raw<{ source: string; notes: readonly string[] } | null>(null)
+
+  /** The player's own plan, set aside while one received by link is open. */
+  ownPlan = $state.raw<SharedPlan | null>(loadSetAside())
 
   private runner = new PlannerRunner()
 
@@ -264,6 +268,33 @@ class Planner {
   // ---- view ----
   showMorePhases(): void {
     this.data.phaseCount = clamp(Math.max(this.data.phaseCount, this.slots.length) + MORE_PHASES, 2, MAX_PHASE_COUNT)
+  }
+
+  // ---- plans received by link ----
+  /** Opens a shared plan. The player's starting situation stays; their own plan is kept until they decide. */
+  openShared(shared: SharedPlan): void {
+    const current = $state.snapshot(this.data) as PlannerData
+    // Opening a second link must not replace the copy of the player's own plan with the first shared one.
+    if (!this.ownPlan && !isBlankPlan(current)) {
+      this.ownPlan = sharedPartOf(current)
+      saveSetAside(this.ownPlan)
+    }
+    this.data = withSharedPlan(current, shared)
+    this.comparison = null
+  }
+
+  /** Back to the player's own objectives and income (the starting situation was never touched). */
+  restoreOwnPlan(): void {
+    if (!this.ownPlan) return
+    this.data = withSharedPlan($state.snapshot(this.data) as PlannerData, this.ownPlan)
+    this.forgetOwnPlan()
+    this.comparison = null
+  }
+
+  /** Keeps what is on screen as the player's plan. */
+  forgetOwnPlan(): void {
+    this.ownPlan = null
+    saveSetAside(null)
   }
 
   // ---- comparison ----

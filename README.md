@@ -10,11 +10,11 @@ An unofficial fan project, **not affiliated with HoYoverse**. It complements too
 
 ## What it does
 - **Simulation**: the probability of getting a character (C0 to C6) or a weapon (R1 to R5) with a given number of wishes, or the number of wishes needed for a target probability. The calculation is **exact** (a Markov chain, no random draws) and covers the 50/50, the guarantee, Capturing Radiance and Fate Points.
-- **Planner**: a plan over several banners with a primogem income per phase. The result comes from Monte-Carlo simulations (run in a Web Worker), and the margin of error is displayed.
+- **Planner**: a plan over several banners with a primogem income per phase. The result comes from Monte-Carlo simulations (run in a Web Worker), and the margin of error is displayed. A plan can be shared as a link or as text: the link holds the objectives and the income, never your reserve, pity or history.
 - **History**: import a wish history (paimon.moe or UIGF export), one profile per account, a luck report, and a collection imported from a Genshin Optimizer export (characters and weapons only).
 
 ## Privacy
-Everything happens **in your browser**. No data is sent to a server: imported files are read locally. The account ID (UID) of a history is never read or stored, and the artifacts in a Genshin Optimizer file are ignored. Your data stays in the browser's local storage.
+Everything happens **in your browser**. No data is sent to a server: imported files are read locally. The account ID (UID) of a history is never read or stored, and the artifacts in a Genshin Optimizer file are ignored. Your data stays in the browser's local storage. A shared link carries the plan after the `#` of the address, the part a browser never sends to the server.
 
 ## Known limits
 - The weapon banner rates are not all officially documented: the rise of the weapon 5★ rate is an assumption, calibrated on the consolidated 1.85 % rate and isolated in `src/engine/rates.ts`.
