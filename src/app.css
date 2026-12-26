@@ -1,0 +1,197 @@
+:root {
+  /* ---- Colour tokens: dark night sky + gold. Change colours here and nowhere else. ---- */
+  --bg-0: #050814;
+  --bg-1: #0a0f22;
+  --surface: #111733;
+  --surface-2: #171f42;
+  --surface-3: #1f2a58;
+  --line: rgba(146, 158, 224, 0.16);
+  --line-strong: rgba(160, 172, 236, 0.3);
+  --text: #eeecf8;
+  --text-2: #b9bedb;
+  --text-3: #868eb5;
+  --gold: #f2bb4b;
+  --gold-2: #ffd77a;
+  --gold-3: #ffecc2;
+  --gold-deep: #7a5a18;
+  --gold-wash: rgba(242, 187, 75, 0.12);
+  /* Verdict levels */
+  --safe: #4cc38a;
+  --likely: #f2bb4b;
+  --risky: #f08a4b;
+  --unlikely: #ef6a5e;
+  /* Objective curves (the plan itself is gold) */
+  --curve-1: #8a97ff;
+  --curve-2: #4fd1c5;
+  --curve-3: #c792ff;
+  --curve-4: #ff8fb8;
+  --curve-5: #7cc4ff;
+  --curve-6: #9be26b;
+  --curve-7: #ffa56b;
+  --curve-8: #d8dcff;
+
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 18px;
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 18px 40px -22px rgba(0, 0, 0, 0.8);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --font-ui: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Palatino Linotype', 'Book Antiqua', Palatino, 'Iowan Old Style', Georgia, serif;
+
+  color-scheme: dark;
+  font-family: var(--font-ui);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg-0);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: transparent;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background: rgba(242, 187, 75, 0.32);
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold-2);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Thin scrollbars in the same family */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-3) transparent;
+}
+
+/* ---- Shared building blocks ---- */
+.card {
+  position: relative;
+  background: linear-gradient(180deg, rgba(27, 34, 70, 0.78), rgba(15, 19, 41, 0.88));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-card);
+  padding: 18px 20px;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0 22px auto 22px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 215, 122, 0.4), transparent);
+  pointer-events: none;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.eyebrow::before {
+  content: '✦';
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 0;
+}
+
+.muted {
+  color: var(--text-3);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-2);
+  border-radius: var(--radius-m);
+  padding: 8px 14px;
+  font-size: 13px;
+  transition:
+    background 0.15s var(--ease),
+    border-color 0.15s var(--ease),
+    color 0.15s var(--ease);
+}
+
+.btn:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text);
+  border-color: rgba(190, 200, 255, 0.45);
+}
+
+.btn.gold {
+  border-color: rgba(242, 187, 75, 0.5);
+  color: var(--gold-3);
+  background: var(--gold-wash);
+}
+
+.btn.gold:hover {
+  background: rgba(242, 187, 75, 0.22);
+  border-color: var(--gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

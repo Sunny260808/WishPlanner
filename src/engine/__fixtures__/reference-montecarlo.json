@@ -1,0 +1,537 @@
+{
+ "source": "Claude version/calculator.py (random simulation)",
+ "sims": 150000,
+ "seed": 20261218,
+ "weaponRamp": 0.055,
+ "cases": [
+  {
+   "name": "character C0 from scratch",
+   "objectives": [
+    {
+     "kind": "character",
+     "copies": 1
+    }
+   ],
+   "character": {
+    "pity": 0,
+    "guaranteed": false,
+    "lost": 0
+   },
+   "weapon": {
+    "pity": 0,
+    "fatePoints": 0,
+    "guaranteed": false
+   },
+   "checks": [
+    {
+     "milestone": 0,
+     "pulls": 35,
+     "p": 0.10278
+    },
+    {
+     "milestone": 0,
+     "pulls": 80,
+     "p": 0.5088533333333334
+    },
+    {
+     "milestone": 0,
+     "pulls": 155,
+     "p": 0.90212
+    }
+   ]
+  },
+  {
+   "name": "character C2, pity 40, guaranteed, 1 lost",
+   "objectives": [
+    {
+     "kind": "character",
+     "copies": 3
+    }
+   ],
+   "character": {
+    "pity": 40,
+    "guaranteed": true,
+    "lost": 1
+   },
+   "weapon": {
+    "pity": 0,
+    "fatePoints": 0,
+    "guaranteed": false
+   },
+   "checks": [
+    {
+     "milestone": 0,
+     "pulls": 18,
+     "p": 0.10281333333333334
+    },
+    {
+     "milestone": 0,
+     "pulls": 37,
+     "p": 0.58938
+    },
+    {
+     "milestone": 0,
+     "pulls": 41,
+     "p": 0.94672
+    },
+    {
+     "milestone": 1,
+     "pulls": 68,
+     "p": 0.1009
+    },
+    {
+     "milestone": 1,
+     "pulls": 118,
+     "p": 0.5185133333333334
+    },
+    {
+     "milestone": 1,
+     "pulls": 192,
+     "p": 0.90522
+    },
+    {
+     "milestone": 2,
+     "pulls": 137,
+     "p": 0.10106666666666667
+    },
+    {
+     "milestone": 2,
+     "pulls": 210,
+     "p": 0.5041533333333333
+    },
+    {
+     "milestone": 2,
+     "pulls": 275,
+     "p": 0.9018933333333333
+    }
+   ]
+  },
+  {
+   "name": "character C6",
+   "objectives": [
+    {
+     "kind": "character",
+     "copies": 7
+    }
+   ],
+   "character": {
+    "pity": 20,
+    "guaranteed": false,
+    "lost": 3
+   },
+   "weapon": {
+    "pity": 0,
+    "fatePoints": 0,
+    "guaranteed": false
+   },
+   "checks": [
+    {
+     "milestone": 0,
+     "pulls": 18,
+     "p": 0.10236666666666666
+    },
+    {
+     "milestone": 0,
+     "pulls": 56,
+     "p": 0.5161733333333334
+    },
+    {
+     "milestone": 0,
+     "pulls": 60,
+     "p": 0.9068933333333333
+    },
+    {
+     "milestone": 1,
+     "pulls": 81,
+     "p": 0.10216666666666667
+    },
+    {
+     "milestone": 1,
+     "pulls": 137,
+     "p": 0.5216733333333333
+    },
+    {
+     "milestone": 1,
+     "pulls": 211,
+     "p": 0.9006533333333333
+    },
+    {
+     "milestone": 2,
+     "pulls": 153,
+     "p": 0.10040666666666667
+    },
+    {
+     "milestone": 2,
+     "pulls": 233,
+     "p": 0.5034866666666666
+    },
+    {
+     "milestone": 2,
+     "pulls": 315,
+     "p": 0.9002133333333333
+    },
+    {
+     "milestone": 3,
+     "pulls": 230,
+     "p": 0.10124666666666667
+    },
+    {
+     "milestone": 3,
+     "pulls": 326,
+     "p": 0.5032466666666666
+    },
+    {
+     "milestone": 3,
+     "pulls": 422,
+     "p": 0.90098
+    },
+    {
+     "milestone": 4,
+     "pulls": 308,
+     "p": 0.10098
+    },
+    {
+     "milestone": 4,
+     "pulls": 417,
+     "p": 0.5044466666666667
+    },
+    {
+     "milestone": 4,
+     "pulls": 521,
+     "p": 0.90268
+    },
+    {
+     "milestone": 5,
+     "pulls": 387,
+     "p": 0.10067333333333334
+    },
+    {
+     "milestone": 5,
+     "pulls": 508,
+     "p": 0.50404
+    },
+    {
+     "milestone": 5,
+     "pulls": 620,
+     "p": 0.9020133333333333
+    },
+    {
+     "milestone": 6,
+     "pulls": 468,
+     "p": 0.10169333333333333
+    },
+    {
+     "milestone": 6,
+     "pulls": 598,
+     "p": 0.5028266666666666
+    },
+    {
+     "milestone": 6,
+     "pulls": 721,
+     "p": 0.90156
+    }
+   ]
+  },
+  {
+   "name": "weapon R1 from scratch",
+   "objectives": [
+    {
+     "kind": "weapon",
+     "copies": 1
+    }
+   ],
+   "character": {
+    "pity": 0,
+    "guaranteed": false,
+    "lost": 0
+   },
+   "weapon": {
+    "pity": 0,
+    "fatePoints": 0,
+    "guaranteed": false
+   },
+   "checks": [
+    {
+     "milestone": 0,
+     "pulls": 36,
+     "p": 0.10038
+    },
+    {
+     "milestone": 0,
+     "pulls": 79,
+     "p": 0.50138
+    },
+    {
+     "milestone": 0,
+     "pulls": 135,
+     "p": 0.9213
+    }
+   ]
+  },
+  {
+   "name": "weapon R2, pity 30, 1 fate point",
+   "objectives": [
+    {
+     "kind": "weapon",
+     "copies": 2
+    }
+   ],
+   "character": {
+    "pity": 0,
+    "guaranteed": false,
+    "lost": 0
+   },
+   "weapon": {
+    "pity": 30,
+    "fatePoints": 1,
+    "guaranteed": false
+   },
+   "checks": [
+    {
+     "milestone": 0,
+     "pulls": 16,
+     "p": 0.10510666666666667
+    },
+    {
+     "milestone": 0,
+     "pulls": 36,
+     "p": 0.5764266666666666
+    },
+    {
+     "milestone": 0,
+     "pulls": 40,
+     "p": 0.9322666666666667
+    },
+    {
+     "milestone": 1,
+     "pulls": 68,
+     "p": 0.10038
+    },
+    {
+     "milestone": 1,
+     "pulls": 113,
+     "p": 0.5062866666666667
+    },
+    {
+     "milestone": 1,
+     "pulls": 171,
+     "p": 0.9132066666666667
+    }
+   ]
+  },
+  {
+   "name": "weapon R1, guaranteed featured",
+   "objectives": [
+    {
+     "kind": "weapon",
+     "copies": 1
+    }
+   ],
+   "character": {
+    "pity": 0,
+    "guaranteed": false,
+    "lost": 0
+   },
+   "weapon": {
+    "pity": 65,
+    "fatePoints": 0,
+    "guaranteed": true
+   },
+   "checks": [
+    {
+     "milestone": 0,
+     "pulls": 1,
+     "p": 0.11302
+    },
+    {
+     "milestone": 0,
+     "pulls": 8,
+     "p": 0.5103733333333333
+    },
+    {
+     "milestone": 0,
+     "pulls": 71,
+     "p": 0.90176
+    }
+   ]
+  },
+  {
+   "name": "character C1 then weapon R1",
+   "objectives": [
+    {
+     "kind": "character",
+     "copies": 2
+    },
+    {
+     "kind": "weapon",
+     "copies": 1
+    }
+   ],
+   "character": {
+    "pity": 70,
+    "guaranteed": false,
+    "lost": 2
+   },
+   "weapon": {
+    "pity": 10,
+    "fatePoints": 0,
+    "guaranteed": false
+   },
+   "checks": [
+    {
+     "milestone": 0,
+     "pulls": 5,
+     "p": 0.14905333333333334
+    },
+    {
+     "milestone": 0,
+     "pulls": 9,
+     "p": 0.5914466666666667
+    },
+    {
+     "milestone": 0,
+     "pulls": 84,
+     "p": 0.9061666666666667
+    },
+    {
+     "milestone": 1,
+     "pulls": 50,
+     "p": 0.10192
+    },
+    {
+     "milestone": 1,
+     "pulls": 100,
+     "p": 0.5045133333333334
+    },
+    {
+     "milestone": 1,
+     "pulls": 164,
+     "p": 0.90712
+    },
+    {
+     "milestone": 2,
+     "pulls": 116,
+     "p": 0.10248666666666667
+    },
+    {
+     "milestone": 2,
+     "pulls": 194,
+     "p": 0.5023133333333333
+    },
+    {
+     "milestone": 2,
+     "pulls": 270,
+     "p": 0.9016866666666666
+    }
+   ]
+  },
+  {
+   "name": "weapon R1, character C0, weapon R1, character C1",
+   "objectives": [
+    {
+     "kind": "weapon",
+     "copies": 1
+    },
+    {
+     "kind": "character",
+     "copies": 1
+    },
+    {
+     "kind": "weapon",
+     "copies": 1
+    },
+    {
+     "kind": "character",
+     "copies": 2
+    }
+   ],
+   "character": {
+    "pity": 55,
+    "guaranteed": true,
+    "lost": 2
+   },
+   "weapon": {
+    "pity": 40,
+    "fatePoints": 0,
+    "guaranteed": true
+   },
+   "checks": [
+    {
+     "milestone": 0,
+     "pulls": 23,
+     "p": 0.10276666666666667
+    },
+    {
+     "milestone": 0,
+     "pulls": 31,
+     "p": 0.5032733333333334
+    },
+    {
+     "milestone": 0,
+     "pulls": 95,
+     "p": 0.91574
+    },
+    {
+     "milestone": 1,
+     "pulls": 41,
+     "p": 0.10157333333333333
+    },
+    {
+     "milestone": 1,
+     "pulls": 55,
+     "p": 0.5106533333333333
+    },
+    {
+     "milestone": 1,
+     "pulls": 117,
+     "p": 0.9014333333333333
+    },
+    {
+     "milestone": 2,
+     "pulls": 100,
+     "p": 0.10271333333333334
+    },
+    {
+     "milestone": 2,
+     "pulls": 164,
+     "p": 0.5012266666666667
+    },
+    {
+     "milestone": 2,
+     "pulls": 231,
+     "p": 0.9005133333333334
+    },
+    {
+     "milestone": 3,
+     "pulls": 158,
+     "p": 0.10104666666666667
+    },
+    {
+     "milestone": 3,
+     "pulls": 239,
+     "p": 0.5003266666666667
+    },
+    {
+     "milestone": 3,
+     "pulls": 323,
+     "p": 0.90226
+    },
+    {
+     "milestone": 4,
+     "pulls": 232,
+     "p": 0.10098
+    },
+    {
+     "milestone": 4,
+     "pulls": 326,
+     "p": 0.5024066666666667
+    },
+    {
+     "milestone": 4,
+     "pulls": 413,
+     "p": 0.9010733333333333
+    }
+   ]
+  }
+ ]
+}
