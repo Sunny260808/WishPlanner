@@ -1,4 +1,5 @@
 <script lang="ts">
+  import BackupCard from '../components/history/BackupCard.svelte'
   import CollectionPanel from '../components/history/CollectionPanel.svelte'
   import FiveStarList from '../components/history/FiveStarList.svelte'
   import ImportPanel from '../components/history/ImportPanel.svelte'
@@ -31,6 +32,7 @@
     <SituationCards />
     <FiveStarList />
     <LuckReport />
+    <BackupCard />
   </div>
 
   <footer>

@@ -11,6 +11,7 @@ import {
   newId,
   normalizeCharacter,
   normalizeWeapon,
+  saveData,
   type SimulationData,
 } from '../lib/persistence'
 import { moveItem } from '../lib/reorder'
@@ -128,6 +129,14 @@ class Simulation {
 
   clearGhost(): void {
     this.ghost = null
+  }
+
+  /** Takes a whole saved page, from a backup file. Saved at once: the page that usually saves may not be open. */
+  load(data: SimulationData): void {
+    this.data = data
+    this.ghost = null
+    this.fromHistory = null
+    saveData(data)
   }
 
   reset(): void {

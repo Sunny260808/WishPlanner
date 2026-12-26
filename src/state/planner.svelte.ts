@@ -16,6 +16,7 @@ import {
   loadPlanner,
   objectiveName,
   resolvedItemId,
+  savePlanner,
   walletValue,
   type IncomeOverride,
   type ObjectiveNeed,
@@ -295,6 +296,20 @@ class Planner {
   forgetOwnPlan(): void {
     this.ownPlan = null
     saveSetAside(null)
+  }
+
+  // ---- backup ----
+  /** Takes a whole saved plan, from a backup file. Saved at once: the page that usually saves may not be open. */
+  load(data: PlannerData, ownPlan: SharedPlan | null): void {
+    this.runner.cancel()
+    this.data = data
+    this.ownPlan = ownPlan
+    this.result = null
+    this.status = 'idle'
+    this.comparison = null
+    this.fromHistory = null
+    savePlanner(data)
+    saveSetAside(ownPlan)
   }
 
   // ---- comparison ----

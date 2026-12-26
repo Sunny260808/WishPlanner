@@ -94,7 +94,8 @@ describe('timeline rules', () => {
     // The targets are increasing, so the extra wishes needed can only grow.
     const needs = result.extra.map((e) => e.pulls)
     expect(needs).toEqual([...needs].sort((x, y) => x - y))
-  })
+    // Many full simulations: about 5 s on a busy machine, above the default time limit.
+  }, 30_000)
 
   it('more wallet or more income never lowers the chance', () => {
     const base = plan()

@@ -66,6 +66,11 @@ class HistoryStore {
     this.saveFailed = !saveHistory(next)
   }
 
+  /** Takes all the profiles from a backup file (or puts back the ones there were before). */
+  replaceAll(data: HistoryData): void {
+    this.commit(data)
+  }
+
   setActive(id: string): void {
     if (this.data.profiles.some((p) => p.id === id)) this.commit({ ...this.data, activeId: id })
   }
