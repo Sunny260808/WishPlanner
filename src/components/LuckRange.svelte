@@ -1,41 +1,40 @@
 <script lang="ts">
-  // Where would you land? 1 time in 10 you finish before the left mark, 1 time in 10 after the right one.
+  // The bar is luck itself, from the luckiest player (left) to the unluckiest (right). One player in ten needs no more wishes than
+  // the first star says, one in two no more than the middle star, nine in ten no more than the last. It is filled up to the
+  // player's own chance: a lit star is a kind of luck their wishes are enough for.
   import type { TotalCurve } from '../lib/analysis'
   import { formatInteger } from '../lib/format'
 
   interface Props {
     total: TotalCurve
     pulls: number
+    /** The chance to succeed with these wishes (0 to 1). */
+    chance: number
   }
-  let { total, pulls }: Props = $props()
-
-  const scaleMax = $derived(Math.max(total.p99 * 1.04, total.p50 + 1, 20))
-  const pos = (n: number) => Math.max(0, Math.min(100, (n / scaleMax) * 100))
-  const beyond = $derived(pulls > scaleMax)
+  let { total, pulls, chance }: Props = $props()
 
   const marks = $derived([
-    { n: total.p10, name: 'Chanceux', tone: 'var(--safe)' },
-    { n: total.p50, name: 'Médian', tone: 'var(--gold)' },
-    { n: total.p90, name: 'Malchanceux', tone: 'var(--unlikely)' },
+    { at: 10, n: total.p10, name: 'Chanceux' },
+    { at: 50, n: total.p50, name: 'Médian' },
+    { at: 90, n: total.p90, name: 'Malchanceux' },
   ])
-  const anchor = (p: number) => (p < 14 ? '0%' : p > 86 ? '-100%' : '-50%')
 </script>
 
-<div class="luck" role="group" aria-label="Fourchette de chance">
-  <div class="you" style:left="{beyond ? 100 : pos(pulls)}%" class:beyond>
-    <span class="you-label">{beyond ? `${formatInteger(pulls)} →` : formatInteger(pulls)}</span>
-    <span class="you-pin"></span>
-  </div>
+<div class="luck" role="group" aria-label="Fourchette de chance" style:--at="{chance * 100}%">
+  <span class="flag">{formatInteger(pulls)}</span>
   <div class="rail">
-    <div class="band" style:left="{pos(total.p10)}%" style:width="{pos(total.p90) - pos(total.p10)}%"></div>
-    {#each marks as mark}
-      <span class="tick" style:left="{pos(mark.n)}%" style:background={mark.tone}></span>
+    <div class="fill"></div>
+    <i class="pin"></i>
+    {#each marks as mark (mark.at)}
+      <svg class="star" class:lit={pulls >= mark.n} style:left="{mark.at}%" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 1.500L14.7 9.300L22.5 12L14.7 14.700L12 22.500L9.3 14.700L1.5 12L9.3 9.300Z" />
+      </svg>
     {/each}
   </div>
   <div class="labels">
-    {#each marks as mark}
-      <span class="mark" style:left="{pos(mark.n)}%" style:transform="translateX({anchor(pos(mark.n))})">
-        <b style:color={mark.tone}>{formatInteger(mark.n)}</b>
+    {#each marks as mark (mark.at)}
+      <span class="mark" class:lit={pulls >= mark.n}>
+        <b>{formatInteger(mark.n)}</b>
         <small>{mark.name}</small>
       </span>
     {/each}
@@ -45,85 +44,97 @@
 <style>
   .luck {
     position: relative;
-    padding-top: 30px;
+    padding-top: 34px;
+  }
+  /* the same flag as on the curve: these are your wishes */
+  .flag {
+    position: absolute;
+    top: 0;
+    left: clamp(26px, var(--at), 100% - 26px); /* half of « 5 000 », the longest */
+    min-width: 40px;
+    padding: 1px 9px;
+    border-radius: 99px;
+    background: var(--gold-fill);
+    color: var(--on-gold);
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    transition: left 0.3s var(--ease);
   }
   .rail {
     position: relative;
-    height: 8px;
+    height: 10px;
+    border: 1px solid var(--line-strong);
     border-radius: 99px;
-    background: rgba(8, 11, 28, 0.75);
-    border: 1px solid var(--line);
+    background: var(--well);
   }
-  .band {
+  .fill {
     position: absolute;
-    top: 0;
-    bottom: 0;
+    inset: 1px auto 1px 1px;
+    width: calc(var(--at) - 2px);
     border-radius: 99px;
-    background: linear-gradient(90deg, rgba(76, 195, 138, 0.55), rgba(242, 187, 75, 0.55), rgba(239, 106, 94, 0.55));
+    background: linear-gradient(90deg, color-mix(in srgb, var(--v) 30%, var(--well)), var(--v));
+    transition: width 0.3s var(--ease);
   }
-  .tick {
+  .pin {
     position: absolute;
-    top: -4px;
-    width: 3px;
-    height: 16px;
-    margin-left: -1.5px;
-    border-radius: 2px;
-    box-shadow: 0 0 8px currentColor;
+    top: -10px;
+    left: clamp(7px, var(--at), 100% - 7px);
+    border: 5px solid transparent;
+    border-top: 7px solid var(--gold-fill);
+    border-bottom: 0;
+    transform: translateX(-50%);
+    transition: left 0.3s var(--ease);
   }
+  .star {
+    position: absolute;
+    top: 50%;
+    width: 22px;
+    height: 22px;
+    transform: translate(-50%, -50%);
+    fill: var(--unlit);
+    stroke: var(--page);
+    stroke-width: 3;
+    paint-order: stroke;
+    transition: fill 0.3s var(--ease);
+  }
+  .star.lit {
+    fill: var(--gold-3);
+  }
+  /* each figure stands under its star: at 10, 50 and 90 % of the width */
   .labels {
-    position: relative;
-    height: 40px;
-    margin-top: 8px;
+    display: grid;
+    grid-template-columns: 1fr 3fr 1fr;
+    justify-items: start;
+    margin-top: 9px;
   }
   .mark {
-    position: absolute;
-    top: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
-    line-height: 1.15;
+    min-width: 100%;
+    line-height: 1.2;
     white-space: nowrap;
+    color: var(--text-3);
+  }
+  /* wider than its column (narrow screen): the last name stays inside the bar */
+  .mark:last-child {
+    justify-self: end;
   }
   .mark b {
     font-family: var(--font-display);
-    font-size: 17px;
+    font-size: 18px;
     font-weight: 600;
   }
   .mark small {
-    font-size: 11px;
-    color: var(--text-3);
+    font-size: 13px;
   }
-  .you {
-    position: absolute;
-    top: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    transform: translateX(-50%);
-    transition: left 0.3s var(--ease);
-    z-index: 1;
+  .mark.lit b {
+    color: var(--gold-3);
   }
-  .you.beyond {
-    transform: translateX(-100%);
-    align-items: flex-end;
-  }
-  .you-label {
-    font-size: 12px;
-    font-weight: 700;
-    color: #231a05;
-    background: var(--gold-2);
-    border-radius: 99px;
-    padding: 1px 9px;
-    white-space: nowrap;
-  }
-  .you-pin {
-    width: 0;
-    height: 0;
-    border-left: 5px solid transparent;
-    border-right: 5px solid transparent;
-    border-top: 6px solid var(--gold-2);
-  }
-  .you.beyond .you-pin {
-    margin-right: 4px;
+  .mark.lit small {
+    color: var(--text-2);
   }
 </style>

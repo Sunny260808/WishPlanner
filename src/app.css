@@ -1,49 +1,92 @@
+/* « Le Guide »: a night book edged with gold.
+   Three rules keep the colours together:
+   1. night blue = the material, ivory = what is read, gold = the ornaments, the titles and what is selected;
+   2. green / amber / orange / coral = a chance, never anything else;
+   3. a component never holds a colour of its own: it uses the variables below.
+
+   Every page is laid out in the same order:
+   1. left page, inside the ornate frame (.answer): the answer;
+   2. right page, in raised panels (.card): what is set by hand;
+   3. below, straight on the paper (.plain): the details, to be read;
+   4. last line (.end): the tools of the page (share, back up, reset). */
+
 :root {
-  /* ---- Colour tokens: dark night sky + gold. Change colours here and nowhere else. ---- */
-  --bg-0: #050814;
-  --bg-1: #0a0f22;
-  --surface: #111733;
-  --surface-2: #171f42;
-  --surface-3: #1f2a58;
-  --line: rgba(146, 158, 224, 0.16);
-  --line-strong: rgba(160, 172, 236, 0.3);
-  --text: #eeecf8;
-  --text-2: #b9bedb;
-  --text-3: #868eb5;
-  --gold: #f2bb4b;
-  --gold-2: #ffd77a;
-  --gold-3: #ffecc2;
-  --gold-deep: #7a5a18;
-  --gold-wash: rgba(242, 187, 75, 0.12);
-  /* Verdict levels */
-  --safe: #4cc38a;
-  --likely: #f2bb4b;
-  --risky: #f08a4b;
-  --unlikely: #ef6a5e;
-  /* Objective curves (the plan itself is gold) */
-  --curve-1: #8a97ff;
-  --curve-2: #4fd1c5;
-  --curve-3: #c792ff;
-  --curve-4: #ff8fb8;
-  --curve-5: #7cc4ff;
-  --curve-6: #9be26b;
-  --curve-7: #ffa56b;
-  --curve-8: #d8dcff;
-
-  --radius-s: 8px;
-  --radius-m: 12px;
-  --radius-l: 18px;
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 18px 40px -22px rgba(0, 0, 0, 0.8);
+  --bg-0: #070919;
+  --bg-1: #10133a;
+  --radius-s: 4px;
+  --radius-m: 6px;
+  --radius-l: 6px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-
   --font-ui: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
   --font-display: 'Palatino Linotype', 'Book Antiqua', Palatino, 'Iowan Old Style', Georgia, serif;
+  --gold-fill: #ecc673; /* gold used as a background, with dark text on it */
+  --gold-fill-2: #ffe7b0;
+  --on-gold: #231a05;
+  --cover: #0b0d28;
 
-  color-scheme: dark;
   font-family: var(--font-ui);
-  color: var(--text);
   font-size: 15px;
   line-height: 1.5;
+}
+
+:root {
+  /* Sizes of what is touched: compact with a mouse, larger under a finger. */
+  --tap: 34px;
+  --tap-s: 32px;
+  --control: 160px; /* every setting ends with a control of this width, so they line up */
+}
+
+@media (max-width: 1080px), (pointer: coarse) {
+  :root {
+    --tap: 40px;
+    --tap-s: 40px;
+    --control: 178px;
+  }
+}
+
+/* ---- Colours ---- */
+:root {
+  --page: #14173c;
+  --card: #191d49;
+  --card-top: #22275e;
+  --surface: #1b1f4e;
+  --surface-2: #242a61;
+  --surface-3: #343b80;
+  --well: #0e1130;
+  --veil: rgba(150, 156, 255, 0.13);
+  --halo: rgba(132, 138, 255, 0.62);
+  --area: #7a80ff;
+  --track: rgba(214, 208, 240, 0.17);
+  --grid: rgba(214, 208, 240, 0.13);
+  --line: rgba(217, 173, 85, 0.24);
+  --line-strong: rgba(217, 173, 85, 0.52);
+  --text: #f7f0df;
+  --text-2: #d6d1e4;
+  --text-3: #b3afd0;
+  --gold: #d9ad55;
+  --gold-2: #ffdf96;
+  --gold-3: #ffe7b4;
+  --gold-wash: rgba(140, 146, 255, 0.14); /* gold over blue turns brown: what is selected is lifted in blue and edged in gold */
+  --glow: rgba(94, 100, 226, 0.3);
+  --unlit: #444a90;
+  --safe: #67d3a2;
+  --likely: #f3c766;
+  --risky: #f6a06a;
+  --unlikely: #f4877e;
+  --good-tx: #bdf0d6;
+  --bad-tx: #ffc9c3;
+  --curve-1: #9ea9ff;
+  --curve-2: #5fd6cb;
+  --curve-3: #cd9dff;
+  --curve-4: #ff9cc0;
+  --curve-5: #8bccff;
+  --curve-6: #a7e57f;
+  --curve-7: #ffb07d;
+  --curve-8: #dde0ff;
+  --shadow-card: 0 10px 24px -18px #000;
+  --fold: rgba(3, 4, 18, 0.55);
+  color-scheme: dark;
+  color: var(--text);
 }
 
 *,
@@ -83,56 +126,269 @@ button {
 }
 
 ::selection {
-  background: rgba(242, 187, 75, 0.32);
+  background: rgba(217, 173, 85, 0.4);
 }
 
 :focus-visible {
   outline: 2px solid var(--gold-2);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: 4px;
 }
 
-/* Thin scrollbars in the same family */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--surface-3) transparent;
 }
 
-/* ---- Shared building blocks ---- */
-.card {
+/* ---- The book ---- */
+.book {
   position: relative;
-  background: linear-gradient(180deg, rgba(27, 34, 70, 0.78), rgba(15, 19, 41, 0.88));
-  border: 1px solid var(--line);
-  border-radius: var(--radius-l);
-  box-shadow: var(--shadow-card);
-  padding: 18px 20px;
+  padding: 13px;
+  border-radius: 9px;
+  background: linear-gradient(160deg, #1a1d4a, var(--cover) 40%, #07081b);
+  box-shadow:
+    0 0 0 1px #d9ad5599,
+    0 0 0 4px #0b0d28,
+    0 0 0 5px #d9ad5555,
+    0 40px 80px -30px #000;
 }
 
-.card::before {
+.spread {
+  --left: 412px;
+  --edge: 32px;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--left) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+}
+
+.leaf {
+  position: relative;
+  min-width: 0;
+  background: var(--page);
+}
+
+/* The fold of the book runs down between the two pages, whatever the block. */
+.leaf.l {
+  grid-row: 1 / 3;
+  padding: 14px 16px 26px 14px;
+  background:
+    radial-gradient(420px 380px at 50% 150px, var(--glow), transparent),
+    linear-gradient(to left, var(--fold), transparent 26px),
+    var(--page);
+}
+
+.leaf.head {
+  grid-column: 2;
+  padding: 24px var(--edge) 0;
+}
+
+/* What must be known before the answer (whose plan, whose history): under the title, and first of all on one column. */
+.leaf.start {
+  grid-column: 2;
+  padding: 0 var(--edge);
+}
+
+.leaf.start > * {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.leaf.r {
+  grid-column: 2;
+  padding: 16px var(--edge) 32px;
+}
+
+.leaf.head,
+.leaf.start,
+.leaf.r {
+  background:
+    linear-gradient(to right, var(--fold), transparent 26px),
+    var(--page);
+}
+
+.leaf.wide {
+  grid-column: 1 / -1;
+  background:
+    linear-gradient(to left, var(--fold), transparent 26px) 0 0 / var(--left) 100% no-repeat,
+    linear-gradient(to right, var(--fold), transparent 26px) var(--left) 0 / 100% 100% no-repeat,
+    var(--page);
+}
+
+/* A fine rule with a star on the fold opens each new part. */
+.leaf.wide::before {
   content: '';
   position: absolute;
-  inset: 0 22px auto 22px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 215, 122, 0.4), transparent);
+  z-index: 1;
+  top: -8px;
+  left: 14px;
+  right: 14px;
+  height: 17px;
+  background:
+    var(--star9) calc(var(--left) - 14px - 8px) center / 17px 17px no-repeat,
+    linear-gradient(90deg, transparent, var(--line-strong) 12%, var(--line-strong) 88%, transparent) center / 100% 1px no-repeat;
+}
+
+.pages {
+  display: grid;
+  grid-template-columns: var(--left) minmax(0, 1fr);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+  padding: 30px var(--edge) 34px;
+}
+
+.end .side {
+  gap: 10px;
+  padding-block: 24px 26px;
+}
+
+/* The frame of the answer: gold rule with cut corners. */
+.answer {
+  position: relative;
+  padding: 26px 24px 24px;
+}
+
+.answer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
   pointer-events: none;
+  border: 24px solid transparent;
+  border-image: var(--rule) 24 / 24px;
+}
+
+.answer.fill {
+  height: 100%;
+}
+
+:root {
+  --rule: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60' width='60' height='60'%3E%3Cpath d='M14 1H46A13 13 0 0 0 59 14V46A13 13 0 0 0 46 59H14A13 13 0 0 0 1 46V14A13 13 0 0 0 14 1Z' fill='none' stroke='%23c6993f' stroke-opacity='.8'/%3E%3Cg fill='%23c6993f'%3E%3Cpath d='M5 1L6 4L9 5L6 6L5 9L4 6L1 5L4 4Z'/%3E%3Cpath d='M55 1L56 4L59 5L56 6L55 9L54 6L51 5L54 4Z'/%3E%3Cpath d='M5 51L6 54L9 55L6 56L5 59L4 56L1 55L4 54Z'/%3E%3Cpath d='M55 51L56 54L59 55L56 56L55 59L54 56L51 55L54 54Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.leaf.head h1 {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 3vw, 32px);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--gold-2);
+}
+
+.leaf.head p {
+  margin-top: 4px;
+  max-width: 760px;
+  text-wrap: pretty;
+  color: var(--text-2);
+}
+
+/* Fine rule closing the chapter title. */
+.leaf.head::after {
+  content: '';
+  display: block;
+  height: 9px;
+  margin-top: 12px;
+  background:
+    var(--star9) left center / 9px 9px no-repeat,
+    linear-gradient(90deg, var(--gold), transparent) 16px center / 100% 1px no-repeat;
+}
+
+:root {
+  --star9: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath fill='%23d9ad55' d='M17 0 L20.5 13.5 L34 17 L20.5 20.5 L17 34 L13.5 20.5 L0 17 L13.5 13.5Z'/%3E%3C/svg%3E");
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* The left page follows the reading: it stays under the top edge, or rests on its last line when it is taller than the screen. */
+@media (min-width: 1081px) {
+  .follow {
+    position: sticky;
+    top: min(20px, calc(100vh - var(--tall, 0px) - 20px));
+  }
+}
+
+.foot {
+  max-width: 940px;
+  margin: 26px auto 0;
+  padding: 0 16px;
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--text-3);
+}
+
+.foot a {
+  color: var(--gold-2);
+}
+
+/* ---- Shared building blocks ---- */
+/* A panel: hairline, and two gold angles that say "these things belong together". */
+.card {
+  --tick: 12px;
+  position: relative;
+  min-width: 0;
+  background:
+    linear-gradient(var(--gold), var(--gold)) left top / var(--tick) 2px,
+    linear-gradient(var(--gold), var(--gold)) left top / 2px var(--tick),
+    linear-gradient(var(--gold), var(--gold)) right bottom / var(--tick) 2px,
+    linear-gradient(var(--gold), var(--gold)) right bottom / 2px var(--tick),
+    linear-gradient(var(--card-top), var(--card) 220px);
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  box-shadow: var(--shadow-card);
+  padding: 14px 18px;
+}
+
+/* To be read, not set: straight on the paper, no box. */
+.plain {
+  position: relative;
+  min-width: 0;
+}
+
+/* One setting per line: its name on the left, its control on the right. */
+.set {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--control);
+  align-items: center;
+  gap: 0 10px;
+  min-height: calc(var(--tap) + 8px);
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--text-2);
+}
+
+.set > .notice {
+  grid-column: 1 / -1;
+  text-align: right;
 }
 
 .eyebrow {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 11px;
+  gap: 9px;
+  font-family: var(--font-display);
+  font-size: 17px;
   font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--text-3);
+  line-height: 1.3;
+  color: var(--gold-3);
 }
 
 .eyebrow::before {
-  content: '✦';
-  color: var(--gold);
-  font-size: 10px;
-  letter-spacing: 0;
+  content: '';
+  flex: none;
+  width: 13px;
+  height: 13px;
+  background: var(--star9) center / contain no-repeat;
 }
 
 .muted {
@@ -156,12 +412,14 @@ button {
   align-items: center;
   justify-content: center;
   gap: 8px;
+  min-height: var(--tap);
+  padding: 5px 16px;
   border: 1px solid var(--line-strong);
-  background: rgba(255, 255, 255, 0.03);
-  color: var(--text-2);
-  border-radius: var(--radius-m);
-  padding: 8px 14px;
-  font-size: 13px;
+  border-radius: 99px;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.3;
   transition:
     background 0.15s var(--ease),
     border-color 0.15s var(--ease),
@@ -169,20 +427,272 @@ button {
 }
 
 .btn:hover {
-  background: rgba(255, 255, 255, 0.07);
-  color: var(--text);
-  border-color: rgba(190, 200, 255, 0.45);
+  background: var(--veil);
+  border-color: var(--gold);
 }
 
 .btn.gold {
-  border-color: rgba(242, 187, 75, 0.5);
+  border-color: var(--gold);
   color: var(--gold-3);
-  background: var(--gold-wash);
 }
 
-.btn.gold:hover {
-  background: rgba(242, 187, 75, 0.22);
-  border-color: var(--gold);
+.btn.gold:hover:not(:disabled) {
+  background: var(--gold-fill);
+  color: var(--on-gold);
+}
+
+/* What removes something; armed: waits for the second click that confirms. */
+.btn.danger {
+  color: var(--text-3);
+}
+
+.btn.danger:hover,
+.btn.danger.armed {
+  color: var(--unlikely);
+  border-color: color-mix(in srgb, var(--unlikely) 55%, transparent);
+  background: color-mix(in srgb, var(--unlikely) 10%, transparent);
+}
+
+summary {
+  min-height: var(--tap);
+  align-content: center;
+}
+
+/* Very narrow phone: the control goes under its name. */
+@media (max-width: 360px) {
+  .set {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 5px 0;
+  }
+}
+
+/* ---- Pieces shared by the pages ---- */
+/* The word of the verdict: a dark label with a dot of the colour of the chance, so it reads neither as a title nor as an ornament.
+   No border: it is not a button. */
+.verdict-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 15px 3px 12px;
+  border-radius: 99px;
+  background: var(--well);
+  color: var(--v);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.verdict-word::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* A line under the title that leads somewhere: « start from my history », « differences to check » */
+.from-history-button {
+  align-self: stretch;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  border-style: dashed;
+  border-radius: 3px;
+}
+
+.from-history-button span {
+  color: var(--gold);
+}
+
+.from-history-button small {
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.from-history {
+  position: relative;
+  padding: 9px 46px 9px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  background: var(--gold-wash);
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.from-history b {
+  color: var(--gold-3);
+  font-weight: 600;
+}
+
+.from-history ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
+
+.from-history .close {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-2);
+  font-size: 19px;
+  line-height: 1;
+}
+
+.from-history .close:hover {
+  color: var(--text);
+  background: var(--veil);
+}
+
+/* The banners side by side. */
+.panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 14px;
+  container: panels / inline-size;
+}
+
+.reset-line {
+  grid-column: 1 / -1;
+  padding: 12px;
+  text-align: center;
+}
+
+.reset {
+  min-height: var(--tap);
+  padding: 4px 14px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: var(--text-3);
+  font-size: 14px;
+}
+
+.reset:hover {
+  color: var(--text);
+  background: var(--veil);
+}
+
+.reset.armed {
+  color: var(--unlikely);
+  background: color-mix(in srgb, var(--unlikely) 12%, transparent);
+}
+
+.empty {
+  text-align: center;
+}
+
+.empty .spark {
+  font-size: 26px;
+  line-height: 1.2;
+  color: var(--gold);
+}
+
+.empty > h2:not(.eyebrow) {
+  margin: 2px 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--gold-3);
+}
+
+.empty p {
+  color: var(--text-2);
+}
+
+/* « ci-dessous », « ci-dessus »: only true when the pages are one under the other. */
+@media (min-width: 1081px) {
+  .stacked {
+    display: none;
+  }
+}
+
+/* ---- Smaller screens ---- */
+@media (min-width: 1081px) and (max-width: 1340px) {
+  .spread {
+    --left: 376px;
+    --edge: 24px;
+  }
+  .side:first-child .eyebrow {
+    font-size: 16px;
+  }
+}
+
+/* One page under the other. */
+@media (max-width: 1080px) {
+  .spread,
+  .pages {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+  .spread {
+    --edge: 28px;
+  }
+  .leaf.l,
+  .leaf.head,
+  .leaf.start,
+  .leaf.r,
+  .leaf.wide {
+    grid-row: auto;
+    grid-column: 1;
+    background: var(--page);
+  }
+  .leaf.head {
+    padding-bottom: 12px;
+  }
+  .leaf.start {
+    padding: 0 14px;
+  }
+  .leaf.start > * {
+    margin: 0 0 14px;
+  }
+  .leaf.l {
+    padding: 0 14px 16px;
+  }
+  .leaf.r {
+    padding: 0 14px 30px;
+  }
+  .leaf.wide::before {
+    background-position:
+      center,
+      center;
+  }
+  .side + .side {
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .spread {
+    --edge: 14px;
+  }
+  .book {
+    padding: 6px;
+    border-radius: 6px;
+  }
+  .leaf.head {
+    padding-top: 20px;
+  }
+  .leaf.start,
+  .leaf.l,
+  .leaf.r {
+    padding-inline: 8px;
+  }
+  .answer {
+    padding: 22px 16px 20px;
+  }
+  .card {
+    padding: 12px 12px;
+  }
+  .foot {
+    text-align: left;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

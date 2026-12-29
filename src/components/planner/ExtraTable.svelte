@@ -16,7 +16,7 @@
   const perDay = (pulls: number) => Math.ceil((pulls * PRIMOGEMS_PER_PULL) / daysLeft)
 </script>
 
-<section class="card" aria-labelledby="extra-title">
+<section class="plain extra" aria-labelledby="extra-title">
   <h2 id="extra-title" class="eyebrow">Pour être tranquille</h2>
   <p class="intro">
     Vœux à avoir <b>en plus</b>, dès aujourd’hui (ou au plus tard avant la phase qui coince), pour atteindre une chance donnée sur l’ensemble du plan.
@@ -38,11 +38,12 @@
             {#if reached}
               <span class="ok">Déjà atteint</span>
             {:else}
-              <b>+{formatPulls(row.pulls)}</b> <span class="muted">≈ {formatPrimogems(row.pulls)}</span>
+              <b>+{formatPulls(row.pulls)}</b> <span class="muted">≈&nbsp;{formatPrimogems(row.pulls)}</span>
+              {#if daysLeft > 0}<span class="muted under">En moyenne ≈&nbsp;+{formatInteger(perDay(row.pulls))} primogemmes par jour</span>{/if}
             {/if}
           </td>
           <td class="effort muted">
-            {#if !reached && daysLeft > 0}≈ +{formatInteger(perDay(row.pulls))} primogemmes par jour{/if}
+            {#if !reached && daysLeft > 0}≈&nbsp;+{formatInteger(perDay(row.pulls))} primogemmes par jour{/if}
           </td>
         </tr>
       {/each}
@@ -59,8 +60,8 @@
 
 <style>
   .intro {
-    margin-top: 8px;
-    font-size: 13.5px;
+    margin-top: 4px;
+    font-size: 14px;
     color: var(--text-2);
     line-height: 1.5;
   }
@@ -70,18 +71,18 @@
   }
   table {
     width: 100%;
-    margin-top: 12px;
+    margin-top: 8px;
     border-collapse: collapse;
   }
   th,
   td {
-    padding: 9px 8px;
+    padding: 7px 4px;
     text-align: left;
     border-bottom: 1px solid var(--line);
     font-size: 14px;
   }
   thead th {
-    font-size: 11.5px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--text-3);
   }
@@ -90,10 +91,7 @@
   }
   .level {
     margin-left: 8px;
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
+    font-weight: 600;
   }
   td b {
     color: var(--gold-3);
@@ -107,14 +105,54 @@
     color: var(--text-2);
   }
   .note {
-    margin-top: 12px;
-    font-size: 12.5px;
+    margin-top: 10px;
+    font-size: 13px;
     color: var(--text-3);
     line-height: 1.5;
   }
-  @media (max-width: 640px) {
+  .under {
+    display: none;
+  }
+  .extra {
+    container-type: inline-size;
+  }
+  /* On the narrow page the daily effort goes under the wishes it is worth. */
+  @container (max-width: 520px) {
+    table {
+      table-layout: fixed;
+    }
+    th,
+    td {
+      padding-inline: 0 6px;
+    }
+    th:first-child {
+      width: 24%;
+    }
     .effort {
       display: none;
+    }
+    td:nth-child(2) {
+      padding-right: 0;
+    }
+    .under {
+      display: block;
+      text-wrap: balance;
+    }
+    .level {
+      display: block;
+    }
+    .level {
+      margin: 0;
+    }
+    thead th {
+      line-height: 1.3;
+      vertical-align: bottom;
+    }
+    td {
+      font-size: 13px;
+    }
+    td b {
+      font-size: 14px;
     }
   }
 </style>

@@ -26,7 +26,8 @@
     text-align: left;
     background: none;
     border: 0;
-    padding: 6px 0;
+    min-height: calc(var(--tap) + 8px);
+    padding: 5px 0;
   }
   .text {
     display: flex;
@@ -35,18 +36,19 @@
   }
   .label {
     font-size: 14px;
-    color: var(--text);
+    color: var(--text-2);
   }
   .hint {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-3);
+    line-height: 1.35;
   }
   .track {
     flex: none;
-    width: 42px;
-    height: 24px;
+    width: 38px;
+    height: 22px;
     border-radius: 99px;
-    background: rgba(8, 11, 28, 0.7);
+    background: var(--well);
     border: 1px solid var(--line-strong);
     position: relative;
     transition:
@@ -57,8 +59,8 @@
     position: absolute;
     top: 3px;
     left: 3px;
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
     border-radius: 50%;
     background: var(--text-3);
     transition:
@@ -66,15 +68,14 @@
       background 0.2s var(--ease);
   }
   .track.on {
-    background: rgba(242, 187, 75, 0.22);
+    background: var(--gold);
     border-color: var(--gold);
   }
   .track.on .thumb {
-    transform: translateX(18px);
-    background: var(--gold-2);
-    box-shadow: 0 0 10px rgba(255, 215, 122, 0.6);
+    transform: translateX(16px);
+    background: var(--card);
   }
   .toggle:hover .track {
-    border-color: rgba(242, 187, 75, 0.6);
+    border-color: color-mix(in srgb, var(--gold) 60%, transparent);
   }
 </style>

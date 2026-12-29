@@ -14,13 +14,19 @@
 <section class="card" aria-labelledby="wallet-title">
   <h2 id="wallet-title" class="eyebrow">Ma réserve aujourd’hui</h2>
 
-  <div class="grid">
-    <label for="wallet-primos">Primogemmes</label>
-    <NumberField id="wallet-primos" label="Primogemmes" value={resources.primogems} min={0} max={MAX_RESOURCE} onchange={(primogems) => planner.setResources({ primogems })} />
-    <label for="wallet-genesis">Cristaux de la Genèse</label>
-    <NumberField id="wallet-genesis" label="Cristaux de la Genèse" value={resources.genesis} min={0} max={MAX_RESOURCE} onchange={(genesis) => planner.setResources({ genesis })} />
-    <label for="wallet-fates">Destins entrelacés</label>
-    <NumberField id="wallet-fates" label="Destins entrelacés" value={resources.fates} min={0} max={5000} onchange={(fates) => planner.setResources({ fates })} />
+  <div class="lines">
+    <div class="set">
+      <label for="wallet-primos">Primogemmes</label>
+      <NumberField id="wallet-primos" label="Primogemmes" value={resources.primogems} min={0} max={MAX_RESOURCE} onchange={(primogems) => planner.setResources({ primogems })} />
+    </div>
+    <div class="set">
+      <label for="wallet-genesis">Cristaux de la Genèse</label>
+      <NumberField id="wallet-genesis" label="Cristaux de la Genèse" value={resources.genesis} min={0} max={MAX_RESOURCE} onchange={(genesis) => planner.setResources({ genesis })} />
+    </div>
+    <div class="set">
+      <label for="wallet-fates">Destins entrelacés</label>
+      <NumberField id="wallet-fates" label="Destins entrelacés" value={resources.fates} min={0} max={5000} onchange={(fates) => planner.setResources({ fates })} />
+    </div>
   </div>
 
   <p class="result">
@@ -34,33 +40,28 @@
 </section>
 
 <style>
-  .grid {
-    display: grid;
-    gap: 6px;
-    margin-top: 6px;
-  }
-  .grid label {
-    font-size: 13px;
-    color: var(--text-2);
-    margin-top: 8px;
-  }
-  .sum {
-    margin-top: 10px;
-    font-size: 12.5px;
-    color: var(--text-3);
+  .lines {
+    margin-top: 4px;
   }
   .result {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    margin-top: 14px;
-    padding-top: 12px;
+    margin-top: 6px;
+    padding-top: 6px;
     border-top: 1px solid var(--line);
+    font-size: 14px;
   }
   .result strong {
     font-family: var(--font-display);
-    font-size: 24px;
+    font-size: 20px;
     color: var(--gold-2);
     font-weight: 600;
+  }
+  .sum {
+    margin-top: 2px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--text-3);
   }
 </style>

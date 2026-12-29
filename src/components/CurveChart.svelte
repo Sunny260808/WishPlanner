@@ -108,7 +108,7 @@
   const color = (i: number) => objectiveColor(i, plan.objectives.length)
 </script>
 
-<section class="card" aria-labelledby="chart-title">
+<section class="plain" aria-labelledby="chart-title">
   <div class="head">
     <h2 id="chart-title" class="eyebrow">Chances selon le nombre de vœux</h2>
     <div class="actions">
@@ -137,8 +137,8 @@
     >
       <defs>
         <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="var(--gold)" stop-opacity="0.34" />
-          <stop offset="1" stop-color="var(--gold)" stop-opacity="0" />
+          <stop offset="0" stop-color="var(--area)" stop-opacity="0.34" />
+          <stop offset="1" stop-color="var(--area)" stop-opacity="0" />
         </linearGradient>
       </defs>
 
@@ -181,7 +181,8 @@
         onpointerdown={startDrag}
         onkeydown={onkey}
       >
-        <rect x={pillX - 36} y="4" width="72" height="26" rx="13" />
+        <rect class="ring" x={pillX - 40} y="1" width="80" height="32" rx="16" />
+        <rect class="pill" x={pillX - 36} y="4" width="72" height="26" rx="13" />
         <path d="M{x(flagN) - 5},29 L{x(flagN)},36 L{x(flagN) + 5},29Z" />
         <text x={pillX} y="22" text-anchor="middle">{flagOutside ? `${formatInteger(pulls)} →` : formatInteger(pulls)}</text>
         <rect class="hit" x={x(flagN) - 40} y="0" width="80" height={H - M.b} fill="transparent" />
@@ -226,22 +227,21 @@
     gap: 10px;
     margin-bottom: 8px;
   }
-  .btn {
-    padding: 6px 12px;
-  }
   .ghost-chip {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    max-width: 380px;
-    padding: 4px 6px 4px 12px;
-    border-radius: 99px;
+    max-width: 440px;
+    padding: 2px 2px 2px 14px;
+    border-radius: 22px;
     border: 1px dashed var(--line-strong);
-    font-size: 12.5px;
+    font-size: 13px;
+    line-height: 1.35;
     color: var(--text-2);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  }
+  .ghost-chip i,
+  .ghost-chip button {
+    flex: none;
   }
   .ghost-chip i,
   .legend i.dash {
@@ -250,16 +250,16 @@
     border-top: 2px dashed var(--text-3);
   }
   .ghost-chip button {
-    width: 22px;
-    height: 22px;
+    width: var(--tap);
+    height: var(--tap);
     border-radius: 50%;
     border: 0;
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--veil);
     color: var(--text-2);
     line-height: 1;
   }
   .ghost-chip button:hover {
-    background: rgba(255, 255, 255, 0.14);
+    background: var(--veil);
     color: var(--text);
   }
   .wrap {
@@ -273,17 +273,17 @@
     user-select: none;
   }
   .grid {
-    stroke: rgba(160, 172, 236, 0.11);
+    stroke: var(--grid);
     stroke-width: 1;
   }
   .grid.strong {
-    stroke: rgba(160, 172, 236, 0.24);
+    stroke: var(--grid);
   }
   .tick {
-    stroke: rgba(160, 172, 236, 0.3);
+    stroke: var(--grid);
   }
   .axis {
-    font-size: 12px;
+    font-size: 13px;
     fill: var(--text-3);
     font-family: var(--font-ui);
   }
@@ -296,7 +296,6 @@
     stroke-width: 3;
     stroke-linejoin: round;
     stroke-linecap: round;
-    filter: drop-shadow(0 0 6px rgba(242, 187, 75, 0.55));
   }
   .main.draw {
     stroke-dasharray: 1;
@@ -331,43 +330,49 @@
   }
   .flag-dot {
     fill: var(--gold);
-    stroke: #0a0f22;
+    stroke: var(--card);
     stroke-width: 2.5;
   }
   .cross {
-    stroke: rgba(255, 255, 255, 0.4);
+    stroke: var(--text-3);
     stroke-width: 1;
   }
   .cross-dot {
-    fill: #fff;
-    stroke: #0a0f22;
+    fill: var(--text);
+    stroke: var(--card);
     stroke-width: 2;
   }
   .flag {
     cursor: ew-resize;
     outline: none;
   }
-  .flag rect:not(.hit) {
-    fill: var(--gold-2);
+  .flag .pill {
+    fill: var(--gold-fill);
+    stroke: var(--gold);
     transition: fill 0.15s var(--ease);
   }
   .flag path {
-    fill: var(--gold-2);
+    fill: var(--gold-fill);
   }
   .flag text {
     font-size: 14px;
     font-weight: 700;
-    fill: #231a05;
+    fill: var(--on-gold);
     font-family: var(--font-ui);
     pointer-events: none;
   }
-  .flag:hover rect:not(.hit),
-  .flag.active rect:not(.hit),
-  .flag:focus-visible rect:not(.hit) {
-    fill: #fff3cf;
+  .flag:hover .pill,
+  .flag.active .pill,
+  .flag:focus-visible .pill {
+    fill: var(--gold-fill-2);
   }
-  .flag:focus-visible rect:not(.hit) {
-    stroke: #fff;
+  /* keyboard focus: the same ring as everywhere else */
+  .flag .ring {
+    fill: none;
+    stroke: none;
+  }
+  .flag:focus-visible .ring {
+    stroke: var(--gold-2);
     stroke-width: 2;
   }
   .tip {
@@ -375,10 +380,10 @@
     min-width: 190px;
     padding: 9px 12px;
     border-radius: var(--radius-m);
-    background: rgba(7, 10, 24, 0.94);
+    background: var(--surface);
     border: 1px solid var(--line-strong);
-    box-shadow: 0 14px 30px -12px #000;
-    font-size: 12.5px;
+    box-shadow: 0 14px 30px -14px #000;
+    font-size: 13px;
     pointer-events: none;
     transform: translate(14px, -50%);
     z-index: 2;
@@ -432,7 +437,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px 20px;
-    font-size: 12.5px;
+    font-size: 13px;
     color: var(--text-2);
   }
   .legend li {

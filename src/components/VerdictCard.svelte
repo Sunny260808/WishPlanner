@@ -7,6 +7,7 @@
   import { describePlan } from '../lib/labels'
   import { verdictFor } from '../lib/verdict'
   import { sim } from '../state/simulation.svelte'
+  import Dial from './Dial.svelte'
   import LuckRange from './LuckRange.svelte'
 
   interface Props {
@@ -23,8 +24,6 @@
   })
 
   const verdict = $derived(verdictFor(reading.total))
-  const R = 62
-  const CIRC = 2 * Math.PI * R
   const planText = $derived(describePlan(sim.data.objectives))
   const ghostDelta = $derived(sim.ghost ? reading.total - probabilityWithin(sim.ghost.cdf, pulls) : null)
   // "Pour +10 pts" normally; when 10 points would exceed what is possible, name the target itself.
@@ -37,27 +36,13 @@
   )
 </script>
 
-<section class="card verdict" style:--v={verdict.color} aria-label="Verdict">
+<section class="verdict" style:--v={verdict.color} aria-label="Verdict">
   <div class="top">
-    <div class="ring" role="img" aria-label="{formatPercent(reading.total)} de chances">
-      <svg viewBox="0 0 150 150">
-        <circle class="track" cx="75" cy="75" r={R} />
-        <circle
-          class="arc"
-          cx="75"
-          cy="75"
-          r={R}
-          stroke-dasharray={CIRC}
-          stroke-dashoffset={CIRC * (1 - shown.current)}
-          transform="rotate(-90 75 75)"
-        />
-      </svg>
-      <div class="num" class:long={formatPercent(shown.current).length > 6}>{formatPercent(shown.current)}</div>
-    </div>
+    <Dial shown={shown.current} color={verdict.color} label="{formatPercent(reading.total)} de chances" />
 
     <div class="text">
-      <span class="badge">{verdict.label}</span>
-      <p class="plan">{planText}</p>
+      <span class="verdict-word">{verdict.label}</span>
+      <p class="plan" class:lengthy={sim.data.objectives.length > 3}>{planText}</p>
       <p class="budget">avec <strong>{formatPulls(pulls)}</strong> <span class="muted">· {formatPrimogems(pulls)}</span></p>
       <p class="summary">
         {#if pulls === 0}
@@ -98,9 +83,9 @@
     {/if}
   </div>
 
-  <div class="luck">
+  <div class="luck wide">
     <h3 class="eyebrow">Selon ta chance</h3>
-    <LuckRange total={plan.total} {pulls} />
+    <LuckRange total={plan.total} {pulls} chance={reading.total} />
   </div>
 
   <p class="sr-only" aria-live="polite">
@@ -110,157 +95,111 @@
 
 <style>
   .verdict {
-    border-color: color-mix(in srgb, var(--v) 45%, transparent);
-    box-shadow:
-      var(--shadow-card),
-      0 0 60px -30px var(--v);
-    transition:
-      border-color 0.4s var(--ease),
-      box-shadow 0.4s var(--ease);
-  }
-  .top {
-    display: flex;
-    gap: 26px;
-    align-items: center;
-    flex-wrap: wrap;
-  }
-  .ring {
-    position: relative;
-    width: 170px;
-    height: 170px;
-    flex: none;
-  }
-  svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
-  .track {
-    fill: none;
-    stroke: rgba(255, 255, 255, 0.07);
-    stroke-width: 9;
-  }
-  .arc {
-    fill: none;
-    stroke: var(--v);
-    stroke-width: 9;
-    stroke-linecap: round;
-    filter: drop-shadow(0 0 7px var(--v));
-    transition: stroke 0.4s var(--ease);
-  }
-  .num {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-display);
-    font-size: 38px;
-    font-weight: 600;
-    letter-spacing: -0.5px;
-    color: var(--v);
-    white-space: nowrap;
-  }
-  .num.long {
-    font-size: 28px;
+    text-align: center;
   }
   .text {
-    flex: 1;
-    min-width: 220px;
-  }
-  .badge {
-    display: inline-block;
-    padding: 3px 14px;
-    border-radius: 99px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--v);
-    background: color-mix(in srgb, var(--v) 16%, transparent);
-    border: 1px solid color-mix(in srgb, var(--v) 45%, transparent);
+    margin-top: 8px;
   }
   .plan {
-    margin-top: 10px;
+    margin-top: 6px;
     font-family: var(--font-display);
-    font-size: 24px;
-    line-height: 1.2;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
     color: var(--text);
   }
+  .plan.lengthy {
+    font-size: 17px;
+  }
   .budget {
-    margin-top: 4px;
+    margin-top: 6px;
+    text-wrap: balance;
     color: var(--text-2);
   }
   .budget strong {
-    color: var(--gold-3);
+    color: var(--gold-2);
     font-weight: 600;
   }
   .summary {
-    margin-top: 10px;
-    font-size: 14px;
+    margin-top: 4px;
     color: var(--text-2);
+    text-wrap: balance;
   }
+  /* Ledger lines: name, dots, figure. */
   .stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-    gap: 10px;
-    margin-top: 20px;
+    margin-top: 16px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    text-align: left;
   }
   .stats > div {
     display: flex;
-    flex-direction: column;
-    gap: 1px;
-    padding: 10px 14px;
-    border-radius: var(--radius-m);
-    background: rgba(8, 11, 28, 0.45);
-    border: 1px solid var(--line);
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 8px;
+    padding: 3px 0;
   }
   .k {
-    font-size: 11.5px;
-    color: var(--text-3);
+    flex: 1;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    color: var(--text-2);
+  }
+  .k::after {
+    content: '';
+    flex: 1;
+    min-width: 14px;
+    border-bottom: 2px dotted var(--line-strong);
   }
   .v {
-    font-size: 17px;
+    font-family: var(--font-display);
+    font-size: 18px;
     font-weight: 600;
   }
   .sub {
-    font-size: 11.5px;
+    flex-basis: 100%;
+    margin-top: -2px;
+    text-align: right;
+    font-size: 13px;
     color: var(--text-3);
   }
-  .boost {
-    border-color: rgba(242, 187, 75, 0.35);
-  }
   .boost .v {
-    color: var(--gold-3);
+    color: var(--gold-2);
   }
-  .luck {
-    margin-top: 20px;
-    padding-top: 16px;
-    border-top: 1px solid var(--line);
-  }
-  @media (max-width: 560px) {
+  @media (min-width: 721px) and (max-width: 1080px) {
+    .verdict {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      gap: 0 34px;
+      align-items: start;
+    }
     .top {
-      gap: 16px;
-      justify-content: center;
+      display: contents;
     }
-    .ring {
-      width: 150px;
-      height: 150px;
+    .top > :global(:first-child) {
+      grid-row: 1 / 3;
     }
-    .num {
-      font-size: 32px;
-    }
-    .num.long {
-      font-size: 24px;
-    }
-    .plan {
-      font-size: 21px;
+    .text {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: end;
+      text-align: left;
     }
     .stats {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-row: 2;
+      grid-column: 2;
     }
-    .boost {
+    .verdict > :global(.wide) {
       grid-column: 1 / -1;
     }
+  }
+
+  .luck {
+    margin-top: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
   }
 </style>

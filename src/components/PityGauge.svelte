@@ -28,29 +28,31 @@
 
 <style>
   .gauge {
-    margin-top: 10px;
+    margin-top: 6px;
   }
   .rail {
     position: relative;
-    height: 10px;
+    height: 8px;
     border-radius: 99px;
-    background: rgba(8, 11, 28, 0.75);
+    background: var(--well);
     border: 1px solid var(--line);
     overflow: hidden;
   }
   .soft {
     position: absolute;
     top: 0;
-    right: 0;
+    right: -4px;
     bottom: 0;
-    background: repeating-linear-gradient(135deg, rgba(242, 187, 75, 0.3) 0 4px, rgba(242, 187, 75, 0.12) 4px 8px);
+    opacity: 0.65;
+    transform: skewX(-40deg);
+    background: repeating-linear-gradient(90deg, var(--gold) 0 2px, transparent 2px 8px);
   }
   .fill {
     position: absolute;
     left: 0;
     top: 0;
     bottom: 0;
-    background: linear-gradient(90deg, #b8861f, var(--gold-2));
+    background: var(--gold);
     border-radius: 99px;
     transition: width 0.35s var(--ease);
   }
@@ -60,15 +62,14 @@
     bottom: -2px;
     width: 2px;
     margin-left: -1px;
-    background: var(--gold-3);
-    box-shadow: 0 0 8px var(--gold-2);
+    background: var(--text);
     transition: left 0.35s var(--ease);
   }
   .ticks {
     position: relative;
     height: 16px;
-    margin-top: 4px;
-    font-size: 11px;
+    margin-top: 2px;
+    font-size: 13px;
     color: var(--text-3);
   }
   .ticks span {
@@ -77,7 +78,7 @@
   }
   .soft-label {
     transform: translateX(-50%);
-    color: var(--gold);
+    color: var(--gold-2);
   }
   .hard-label {
     right: 0;

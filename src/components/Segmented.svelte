@@ -42,19 +42,21 @@
 <style>
   .seg {
     display: flex;
-    gap: 3px;
-    padding: 3px;
-    border-radius: var(--radius-m);
-    background: rgba(8, 11, 28, 0.6);
-    border: 1px solid var(--line);
+    gap: 2px;
+    padding: 0;
+    border-radius: 99px;
+    background: var(--well);
+    border: 1px solid var(--line-strong);
   }
   button {
-    flex: 1;
+    flex: 1 1 auto;
     border: 0;
     background: none;
-    color: var(--text-3);
-    padding: 7px 4px;
-    border-radius: 9px;
+    color: var(--text-2);
+    min-height: var(--tap);
+    padding: 2px 8px;
+    border-radius: 99px;
+    white-space: nowrap;
     font-size: 14px;
     transition:
       background 0.15s var(--ease),
@@ -62,12 +64,17 @@
   }
   button:hover:not(.on) {
     color: var(--text);
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--veil);
   }
   button.on {
-    background: linear-gradient(180deg, var(--gold-2), var(--gold));
-    color: #231a05;
+    background: linear-gradient(var(--gold-fill-2), var(--gold-fill));
+    color: var(--on-gold);
     font-weight: 700;
-    box-shadow: 0 4px 14px -6px rgba(242, 187, 75, 0.8);
+  }
+  @media (max-width: 360px) {
+    button {
+      padding: 4px 2px;
+      font-size: 13px;
+    }
   }
 </style>

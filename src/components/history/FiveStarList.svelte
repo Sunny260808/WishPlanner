@@ -39,7 +39,7 @@
 </script>
 
 {#if analysis && analysis.totalPulls > 0}
-  <section class="card" aria-labelledby="fives-title">
+  <section class="plain fives" aria-labelledby="fives-title">
     <div class="head">
       <h2 id="fives-title" class="eyebrow">Mes 5★</h2>
       <div class="seg">
@@ -50,7 +50,7 @@
     {#if rows.length === 0}
       <p class="empty muted">Aucun 5★ sur cette bannière dans l’historique.</p>
     {:else}
-      <ol class="rows">
+      <ol class="rows" style:--n={shown.length}>
         {#each shown as five (five.n)}
           <li style:--w="{Math.min(100, (five.pity / hard) * 100)}%" style:--c={colorOf(five.pity)}>
             <div class="who">
@@ -88,32 +88,33 @@
     gap: 10px 16px;
   }
   .seg {
-    width: min(420px, 100%);
+    width: min(400px, 100%);
   }
   .empty {
     margin-top: 14px;
   }
   .rows {
     list-style: none;
-    margin: 14px 0 0;
+    margin: 8px 0 0;
     padding: 0;
-    display: flex;
-    flex-direction: column;
   }
   li {
     display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(70px, 1fr) 52px 112px;
+    grid-template-columns: minmax(0, 1.9fr) minmax(70px, 1fr) 46px 92px;
     align-items: center;
     gap: 14px;
-    padding: 9px 2px;
+    min-height: 42px;
+    padding: 4px 2px;
     border-bottom: 1px solid var(--line);
   }
   li:last-child {
     border-bottom: 0;
   }
   .who {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: baseline;
+    gap: 0 12px;
     min-width: 0;
   }
   .who strong {
@@ -123,7 +124,7 @@
     white-space: nowrap;
   }
   .who .muted {
-    font-size: 12.5px;
+    font-size: 13px;
   }
   .guess {
     margin-left: 5px;
@@ -133,7 +134,7 @@
   .bar {
     height: 7px;
     border-radius: 99px;
-    background: rgba(8, 11, 28, 0.75);
+    background: var(--well);
     border: 1px solid var(--line);
     overflow: hidden;
   }
@@ -149,8 +150,9 @@
     font-size: 17px;
   }
   .pity b {
-    color: var(--c);
-    font-weight: 700;
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 600;
   }
   .first {
     color: var(--text-3);
@@ -159,49 +161,75 @@
   }
   .badge {
     justify-self: end;
-    font-size: 12px;
-    padding: 3px 10px;
-    border-radius: 99px;
-    border: 1px solid var(--line-strong);
+    font-size: 13px;
+    padding: 1px 0;
+    font-weight: 600;
     color: var(--text-2);
     white-space: nowrap;
   }
   .badge.won,
   .badge.featured {
-    color: #bdf0d6;
-    border-color: rgba(76, 195, 138, 0.5);
-    background: rgba(76, 195, 138, 0.1);
+    color: var(--safe);
   }
   .badge.lost {
-    color: #ffc2bc;
-    border-color: rgba(239, 106, 94, 0.5);
-    background: rgba(239, 106, 94, 0.1);
+    color: var(--unlikely);
   }
   .badge.guaranteed {
-    color: var(--gold-3);
-    border-color: rgba(242, 187, 75, 0.5);
-    background: var(--gold-wash);
+    color: var(--text-2);
   }
   .more {
     margin-top: 12px;
   }
   .note {
     margin-top: 12px;
-    font-size: 12.5px;
+    font-size: 13px;
+  }
+  /* Beside a longer left page, the lines take a little more air instead of leaving a hole below them. */
+  @media (min-width: 1081px) {
+    .fives {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .rows {
+      flex: 0 1 auto;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+      max-height: calc(var(--n) * 56px);
+    }
+    li {
+      flex: 1 1 42px;
+    }
   }
   @media (max-width: 600px) {
     li {
       grid-template-columns: minmax(0, 1fr) auto;
       gap: 6px 12px;
     }
+    li {
+      padding-block: 8px;
+    }
+    .who {
+      grid-template-columns: minmax(0, 1fr) 118px;
+    }
+    .who .muted {
+      white-space: nowrap;
+    }
     .bar {
-      grid-column: 1 / -1;
+      grid-column: 1;
       grid-row: 2;
     }
     .badge {
-      grid-column: 1;
-      grid-row: 3;
-      justify-self: start;
+      grid-column: 2;
+      grid-row: 2;
+      min-width: 84px;
+      text-align: right;
+    }
+  }
+  @media (max-width: 360px) {
+    .who {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

@@ -26,7 +26,7 @@
   ])
 </script>
 
-<section class="card" aria-labelledby="table-title">
+<section class="plain table" aria-labelledby="table-title">
   <h2 id="table-title" class="eyebrow">Détail par objectif</h2>
   <div class="scroll">
     <table>
@@ -35,7 +35,7 @@
           <th scope="col">Objectif</th>
           <th scope="col" class="chance">Chance avec {formatInteger(pulls)} vœux</th>
           <th scope="col" class="num">Médian</th>
-          <th scope="col" class="num">90 % sûr</th>
+          <th scope="col" class="num">90&nbsp;% sûr</th>
         </tr>
       </thead>
       <tbody>
@@ -62,12 +62,15 @@
     {#if multiple}
       Les vœux sont cumulés : chaque ligne compte tous les objectifs jusqu’à elle. La dernière ligne est le plan complet.
     {:else}
-      « Médian » : une fois sur deux, tu l’obtiens avec ce nombre de vœux ou moins. « 90 % sûr » : neuf fois sur dix.
+      « Médian » : une fois sur deux, tu l’obtiens avec ce nombre de vœux ou moins. « 90&nbsp;% sûr » : neuf fois sur dix.
     {/if}
   </p>
 </section>
 
 <style>
+  .table {
+    container-type: inline-size;
+  }
   .scroll {
     overflow-x: auto;
     margin-top: 6px;
@@ -79,16 +82,14 @@
   }
   th,
   td {
-    padding: 11px 10px;
+    padding: 8px 6px;
     text-align: left;
     border-bottom: 1px solid var(--line);
     vertical-align: middle;
   }
   thead th {
-    font-size: 11.5px;
+    font-size: 13px;
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     color: var(--text-3);
   }
   tbody th {
@@ -116,7 +117,7 @@
     height: 7px;
     margin-right: 12px;
     border-radius: 99px;
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--track);
     overflow: hidden;
   }
   .bar i {
@@ -147,9 +148,41 @@
     font-weight: 700;
   }
   .note {
-    margin-top: 12px;
-    font-size: 12.5px;
+    margin-top: 10px;
+    font-size: 13px;
     color: var(--text-3);
     line-height: 1.5;
+  }
+  /* The bar already stands in « Mon plan »: the figure is enough here. */
+  @container (max-width: 520px) {
+    th,
+    td {
+      padding-inline: 4px;
+    }
+    thead .num {
+      white-space: normal;
+    }
+    .chance {
+      min-width: 78px;
+      text-align: right;
+    }
+    .bar {
+      display: none;
+    }
+    td.chance span {
+      min-width: 0;
+    }
+    thead th {
+      line-height: 1.3;
+      vertical-align: bottom;
+    }
+  }
+  @container (max-width: 300px) {
+    tbody th {
+      white-space: normal;
+    }
+    .star {
+      display: none;
+    }
   }
 </style>

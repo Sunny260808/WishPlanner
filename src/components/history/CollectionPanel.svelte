@@ -16,6 +16,7 @@
   let details = $state<string | null>(null)
   let busy = $state(false)
   let dragging = $state(false)
+  /** The profile whose collection was just saved: the message goes away with the file or the profile. */
   let done = $state<string | null>(null)
   let replacing = $state(false)
   let search = $state('')
@@ -74,10 +75,25 @@
   function confirmImport() {
     if (!pending) return
     const ok = history.importGood(pending)
-    done = ok ? 'Collection enregistrée dans ce profil.' : null
+    done = ok ? history.data.activeId : null
     error = ok ? null : 'Tu as atteint le nombre maximal de profils.'
     pending = null
     replacing = false
+  }
+
+  // « Retirer » asks for a second click, and only for the profile it was asked about.
+  let removing = $state<string | null>(null)
+  let removeTimer: ReturnType<typeof setTimeout> | undefined
+  const armed = $derived(removing !== null && removing === history.data.activeId)
+  function remove() {
+    clearTimeout(removeTimer)
+    if (!armed) {
+      removing = history.data.activeId
+      removeTimer = setTimeout(() => (removing = null), 3500)
+      return
+    }
+    removing = null
+    history.removeGood()
   }
 
   // ---- what the history sees ----
@@ -129,7 +145,8 @@
   }
 </script>
 
-<section class="card collection" aria-labelledby="collection-title">
+<section class="pages collection" aria-labelledby="collection-title">
+  <div class="side about">
   <div class="head">
     <h2 id="collection-title" class="eyebrow">Ma collection</h2>
     {#if history.active}<span class="muted who">{history.active.name}</span>{/if}
@@ -140,6 +157,8 @@
     Comme on ne perd jamais un exemplaire, je retiens le plus haut des deux ; tu tranches quand ils ne sont pas d’accord.
   </p>
 
+  </div>
+  <div class="side work">
   <ul class="sources">
     <li>
       <span class="tag" class:on={hasPulls}>Historique</span>
@@ -171,7 +190,7 @@
               pending = null
             }}>{replacing ? 'Annuler' : 'Mettre à jour'}</button
           >
-          <button type="button" class="btn" onclick={() => history.removeGood()}>Retirer</button>
+          <button type="button" class="btn danger" class:armed onclick={remove}>{armed ? 'Confirmer le retrait' : 'Retirer'}</button>
         </span>
       {:else}
         <span class="muted">Pas de fichier : dépose-le ci-dessous.</span>
@@ -239,7 +258,7 @@
         {#if details}<small>{details}</small>{/if}
       </p>
     {/if}
-    {#if done}<p class="done">✓ {done}</p>{/if}
+    {#if good && done !== null && done === history.data.activeId}<p class="done">✓ Collection enregistrée dans ce profil.</p>{/if}
     {#if history.saveFailed}
       <p class="error" role="alert">Ton navigateur refuse de garder ces données (stockage plein ou bloqué) : elles disparaîtront à la fermeture de la page.</p>
     {/if}
@@ -271,7 +290,7 @@
   {#if waiting.length > 0}
     <div class="diffs">
       <div class="diffs-head">
-        <h3>{waiting.length} différence{waiting.length > 1 ? 's' : ''} à vérifier entre tes deux sources</h3>
+        <h3 id="differences" tabindex="-1">{waiting.length} différence{waiting.length > 1 ? 's' : ''} à vérifier entre tes deux sources</h3>
         <button type="button" class="btn gold" onclick={() => history.settleAll()}>
           {waiting.length > 1 ? 'Tout valider' : 'Valider'} (garder le plus haut)
         </button>
@@ -339,11 +358,15 @@
     {#if corrections > 0}
       <button type="button" class="btn reset" onclick={() => history.clearCorrections()}>Annuler toutes mes corrections</button>
     {/if}
-    <p class="muted foot">Les armes en double d’un fichier Genshin Optimizer sont additionnées, comme si tu les avais fusionnées (deux R1 valent R2).</p>
+    <p class="muted twins">Les armes en double d’un fichier Genshin Optimizer sont additionnées, comme si tu les avais fusionnées (deux R1 valent R2).</p>
   </details>
+  </div>
 </section>
 
 <style>
+  .side {
+    gap: 0;
+  }
   .head {
     display: flex;
     align-items: baseline;
@@ -354,47 +377,43 @@
     font-size: 13px;
   }
   .intro {
-    margin-top: 8px;
-    font-size: 13.5px;
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 1.45;
     color: var(--text-2);
-    max-width: 760px;
   }
   .sources {
     list-style: none;
-    margin: 14px 0 0;
+    margin: 0;
     padding: 0;
     display: grid;
-    gap: 8px;
+    grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+    gap: 12px 28px;
   }
   .sources li {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 12px;
+    align-content: flex-start;
+    gap: 2px 12px;
     font-size: 14px;
   }
   .tag {
-    min-width: 128px;
-    padding: 2px 10px;
-    border-radius: 99px;
-    border: 1px solid var(--line);
-    font-size: 12px;
-    text-align: center;
+    flex-basis: 100%;
+    font-weight: 600;
     color: var(--text-3);
   }
   .tag.on {
-    border-color: rgba(242, 187, 75, 0.5);
     color: var(--gold-3);
-    background: var(--gold-wash);
   }
   .actions {
     display: flex;
     gap: 8px;
-    margin-left: auto;
+    margin-top: 6px;
   }
   .note {
     margin-top: 10px;
-    font-size: 12.5px;
+    font-size: 13px;
     color: var(--risky);
   }
   .note.muted {
@@ -405,12 +424,11 @@
     flex-direction: column;
     align-items: center;
     gap: 4px;
-    margin-top: 14px;
-    padding: 26px 16px;
+    padding: 22px 16px;
     text-align: center;
     border: 1.5px dashed var(--line-strong);
     border-radius: var(--radius-l);
-    background: rgba(8, 11, 28, 0.4);
+    background: var(--well);
     cursor: pointer;
     transition:
       border-color 0.15s var(--ease),
@@ -428,7 +446,7 @@
   }
   .privacy {
     margin-top: 12px;
-    font-size: 12.5px;
+    font-size: 13px;
     color: var(--text-3);
     max-width: 760px;
   }
@@ -437,7 +455,7 @@
     padding: 14px 16px;
     border-radius: var(--radius-m);
     border: 1px solid var(--line);
-    background: rgba(8, 11, 28, 0.4);
+    background: var(--well);
     display: grid;
     gap: 6px;
     font-size: 14px;
@@ -460,31 +478,31 @@
     margin-top: 12px;
     padding: 10px 14px;
     border-radius: var(--radius-m);
-    background: rgba(239, 106, 94, 0.12);
-    border: 1px solid rgba(239, 106, 94, 0.4);
-    color: #ffc2bc;
+    background: color-mix(in srgb, var(--unlikely) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--unlikely) 40%, transparent);
+    color: var(--bad-tx);
     font-size: 13.5px;
   }
   .error small {
     display: block;
     margin-top: 4px;
     color: var(--text-3);
-    font-size: 12px;
+    font-size: 13px;
     word-break: break-word;
   }
   .done {
     margin-top: 12px;
     padding: 10px 14px;
     border-radius: var(--radius-m);
-    background: rgba(76, 195, 138, 0.1);
-    border: 1px solid rgba(76, 195, 138, 0.4);
-    color: #bdf0d6;
+    background: color-mix(in srgb, var(--safe) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--safe) 40%, transparent);
+    color: var(--good-tx);
     font-size: 13.5px;
   }
+  .drop,
+  .preview,
   .diffs {
     margin-top: 18px;
-    padding-top: 14px;
-    border-top: 1px solid var(--line);
   }
   .diffs-head {
     display: flex;
@@ -494,11 +512,13 @@
     gap: 8px 16px;
   }
   .diffs h3 {
-    font-size: 15px;
+    scroll-margin-top: 72px; /* below the tabs that stay across the top of a small screen */
+    font-size: 16px;
     font-weight: 600;
   }
   .ok {
-    padding: 6px 12px;
+    min-height: var(--tap);
+    padding: 4px 12px;
     border-radius: var(--radius-s);
     border: 1px solid var(--line-strong);
     background: none;
@@ -511,7 +531,7 @@
     color: var(--gold-3);
   }
   .settled-box {
-    margin-top: 14px;
+    margin-top: 10px;
   }
   .settled-box summary {
     cursor: pointer;
@@ -537,7 +557,7 @@
     padding: 6px 10px;
     border-radius: var(--radius-s);
     border: 1px solid var(--line);
-    background: rgba(8, 11, 28, 0.3);
+    background: var(--well);
     opacity: 0.85;
   }
   .diffs > p {
@@ -547,21 +567,17 @@
   .diffs ul,
   .list {
     list-style: none;
-    margin: 10px 0 0;
+    margin: 8px 0 0;
     padding: 0;
-    display: grid;
-    gap: 6px;
   }
   .diffs li,
   .list li {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 6px 12px;
-    padding: 6px 10px;
-    border-radius: var(--radius-s);
-    border: 1px solid var(--line);
-    background: rgba(8, 11, 28, 0.3);
+    gap: 6px 10px;
+    padding: 5px 2px;
+    border-bottom: 1px solid var(--line);
   }
   .name {
     flex: 1 1 160px;
@@ -572,21 +588,23 @@
     gap: 6px;
   }
   .choice {
+    min-height: var(--tap);
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    min-width: 108px;
-    padding: 4px 10px;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 150px;
+    padding: 5px 10px;
     border-radius: var(--radius-s);
     border: 1px solid var(--line-strong);
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--veil);
     color: var(--text-2);
     font-size: 13.5px;
     text-align: left;
     cursor: pointer;
   }
   .choice small {
-    font-size: 11px;
+    font-size: 13px;
     color: var(--text-3);
   }
   .choice[aria-pressed='true'] {
@@ -595,9 +613,7 @@
     color: var(--gold-3);
   }
   .all {
-    margin-top: 18px;
-    padding-top: 12px;
-    border-top: 1px solid var(--line);
+    margin-top: 10px;
   }
   .all summary {
     cursor: pointer;
@@ -615,7 +631,8 @@
     gap: 6px;
   }
   .chip {
-    padding: 5px 12px;
+    min-height: var(--tap);
+    padding: 3px 16px;
     border-radius: 99px;
     border: 1px solid var(--line-strong);
     background: none;
@@ -629,12 +646,13 @@
     color: var(--gold-3);
   }
   .filters input {
+    min-height: var(--tap);
     flex: 1 1 240px;
     min-width: 0;
     padding: 7px 10px;
     border-radius: var(--radius-s);
     border: 1px solid var(--line-strong);
-    background: rgba(8, 11, 28, 0.7);
+    background: var(--well);
     color: var(--text);
     font-size: 14px;
   }
@@ -643,13 +661,14 @@
     font-size: 13.5px;
   }
   .src {
-    font-size: 12px;
+    font-size: 13px;
   }
   .list select {
+    min-height: var(--tap);
     padding: 4px 8px;
     border-radius: var(--radius-s);
     border: 1px solid var(--line-strong);
-    background: rgba(8, 11, 28, 0.7);
+    background: var(--well);
     color: var(--text);
     font-size: 13.5px;
   }
@@ -658,8 +677,8 @@
     color: var(--text);
   }
   .undo {
-    width: 26px;
-    height: 26px;
+    width: 40px;
+    height: 40px;
     border: 0;
     border-radius: 6px;
     background: none;
@@ -668,14 +687,26 @@
     cursor: pointer;
   }
   .undo:hover {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--veil);
     color: var(--text);
   }
   .reset {
     margin-top: 12px;
   }
-  .foot {
+  .twins {
     margin-top: 12px;
-    font-size: 12.5px;
+    font-size: 13px;
+  }
+  @media (max-width: 720px) {
+    .choices {
+      flex: 1 1 100%;
+      order: 1;
+    }
+    .choice {
+      flex: 1;
+      flex-wrap: wrap;
+      gap: 0 8px;
+      min-width: 0;
+    }
   }
 </style>

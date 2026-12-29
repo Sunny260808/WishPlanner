@@ -15,12 +15,12 @@
 <section aria-label="Vœux nécessaires selon le niveau de confiance">
   <h2 class="eyebrow head">Combien de vœux pour être tranquille ?</h2>
   <ul>
-    {#each thresholds as t, i (t.probability)}
+    {#each thresholds as t (t.probability)}
       {@const ok = pulls >= t.pulls}
-      <li class="card" class:ok class:best={i === reached}>
+      <li class:ok>
         <span class="level">{Math.round(t.probability * 100)} % de chances</span>
         <strong>{formatInteger(t.pulls)} <small>vœux</small></strong>
-        <span class="primos">≈ {formatPrimogems(t.pulls)}</span>
+        <span class="primos">≈&nbsp;{formatPrimogems(t.pulls)}</span>
         <span class="state">
           {#if ok}
             <i>✓</i> Atteint
@@ -35,34 +35,71 @@
 
 <style>
   .head {
-    margin-bottom: 10px;
+    margin-bottom: 6px;
   }
   ul {
+    container-type: inline-size;
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
-    gap: 12px;
   }
   li {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 14px 16px;
-    border-radius: var(--radius-m);
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 90px;
+    align-items: center;
+    gap: 0 12px;
+    padding: 6px 0 6px 30px;
+    border-bottom: 1px solid var(--line);
+  }
+  li:last-child {
+    border-bottom: 0;
+  }
+  li::before,
+  li::after {
+    content: '';
+    position: absolute;
+    left: 8px;
+  }
+  /* the thread between two stars */
+  li::before {
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--unlit);
+  }
+  li.ok::before {
+    background: var(--gold);
+  }
+  li:first-child::before {
+    top: 50%;
+  }
+  li:last-child::before {
+    bottom: 50%;
+  }
+  li::after {
+    left: 0;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    margin-top: -9px;
+    background: var(--unlit);
+    clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  }
+  li.ok::after {
+    background: var(--gold);
   }
   .level {
-    font-size: 12px;
-    letter-spacing: 0.04em;
-    color: var(--text-3);
+    color: var(--text-2);
   }
   strong {
+    grid-row: 1 / 3;
+    grid-column: 2;
     font-family: var(--font-display);
-    font-size: 30px;
+    font-size: 19px;
     font-weight: 600;
-    line-height: 1.15;
-    color: var(--text);
+    line-height: 1.2;
+    text-align: right;
   }
   strong small {
     font-family: var(--font-ui);
@@ -71,38 +108,49 @@
     color: var(--text-3);
   }
   .primos {
-    font-size: 12px;
+    grid-column: 1;
+    font-size: 13px;
+    white-space: nowrap;
     color: var(--text-3);
   }
   .state {
-    margin-top: 8px;
-    font-size: 12.5px;
+    grid-row: 1 / 3;
+    grid-column: 3;
+    text-align: right;
+    font-size: 14px;
     color: var(--text-2);
   }
   .state i {
     font-style: normal;
-    color: var(--safe);
-    margin-right: 2px;
   }
-  li.ok strong {
-    color: var(--gold-3);
+  li.ok .state {
+    color: var(--gold-2);
+    font-weight: 600;
   }
-  @media (max-width: 560px) {
-    ul {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
+  /* the narrow page: what is missing goes under the number of wishes */
+  @container (max-width: 360px) {
+    .primos {
+      white-space: normal;
     }
     li {
-      padding: 12px 13px;
+      grid-template-columns: minmax(0, 1fr) auto;
+      padding-left: 28px;
     }
     strong {
-      font-size: 26px;
+      grid-row: 1;
+    }
+    .state {
+      grid-row: 2;
+      grid-column: 2;
     }
   }
-  li.best {
-    border-color: rgba(242, 187, 75, 0.6);
-    box-shadow:
-      var(--shadow-card),
-      0 0 34px -18px var(--gold);
+  @container (max-width: 285px) {
+    .primos {
+      grid-column: 1 / -1;
+    }
+    .state {
+      grid-row: 3;
+      grid-column: 1 / -1;
+    }
   }
 </style>

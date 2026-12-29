@@ -20,19 +20,24 @@
 <section class="card" aria-labelledby="income-title">
   <h2 id="income-title" class="eyebrow">Mon revenu habituel</h2>
 
-  <label class="label" for="income-day">Primogemmes gagnées par jour</label>
-  <NumberField id="income-day" label="Primogemmes par jour" value={planner.data.perDay} min={0} max={MAX_PER_DAY} unit="/ jour" onchange={(n) => planner.setPerDay(n)} />
-
-  <label class="label" for="income-fates">Destins entrelacés par phase</label>
-  <NumberField
-    id="income-fates"
-    label="Destins entrelacés par phase"
-    value={planner.data.fatesPerPhase}
-    min={0}
-    max={MAX_FATES_PER_PHASE}
-    unit="/ phase"
-    onchange={(n) => planner.setFatesPerPhase(n)}
-  />
+  <div class="lines">
+    <div class="set">
+      <label for="income-day">Primogemmes gagnées par jour</label>
+      <NumberField id="income-day" label="Primogemmes par jour" value={planner.data.perDay} min={0} max={MAX_PER_DAY} unit="/ jour" onchange={(n) => planner.setPerDay(n)} />
+    </div>
+    <div class="set">
+      <label for="income-fates">Destins entrelacés par phase</label>
+      <NumberField
+        id="income-fates"
+        label="Destins entrelacés par phase"
+        value={planner.data.fatesPerPhase}
+        min={0}
+        max={MAX_FATES_PER_PHASE}
+        unit="/ phase"
+        onchange={(n) => planner.setFatesPerPhase(n)}
+      />
+    </div>
+  </div>
 
   {#if unset}
     <p class="notice" role="status">Aucun revenu renseigné : seule ta réserve d’aujourd’hui est comptée.</p>
@@ -47,15 +52,14 @@
 </section>
 
 <style>
-  .label {
-    display: block;
-    font-size: 13px;
-    color: var(--text-2);
-    margin: 14px 0 7px;
+  .lines {
+    margin-top: 4px;
   }
   .sum {
-    margin-top: 12px;
-    font-size: 13px;
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
     color: var(--text-2);
   }
   .sum strong {
@@ -63,22 +67,22 @@
     font-weight: 600;
   }
   .hint {
-    margin-top: 10px;
-    font-size: 12.5px;
+    margin-top: 4px;
+    font-size: 13px;
     color: var(--text-3);
-    line-height: 1.5;
+    line-height: 1.4;
   }
   .hint b {
     color: var(--text-2);
     font-weight: 600;
   }
   .notice {
-    margin-top: 12px;
-    padding: 9px 12px;
+    margin-top: 6px;
+    padding: 7px 12px;
     border-radius: var(--radius-s);
-    border: 1px dashed rgba(242, 187, 75, 0.45);
+    border: 1px dashed color-mix(in srgb, var(--gold) 45%, transparent);
     background: var(--gold-wash);
-    font-size: 12.5px;
+    font-size: 13px;
     color: var(--gold-3);
   }
 </style>

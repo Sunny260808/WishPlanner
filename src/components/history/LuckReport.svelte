@@ -29,14 +29,14 @@
 </script>
 
 {#if luck && history.analysis && history.analysis.totalPulls > 0}
-  <section class="card" aria-labelledby="luck-title">
+  <section class="plain luck" aria-labelledby="luck-title">
     <h2 id="luck-title" class="eyebrow">Bilan de chance</h2>
 
     {#if luck.overall}
       {@const verdict = luckVerdict(luck.overall.percentile)}
       <div class="overall" style:--v={COLORS[verdict]}>
         <div>
-          <p class="word">{LUCK_WORDS[verdict]}</p>
+          <p><span class="verdict-word">{LUCK_WORDS[verdict]}</span></p>
           <p class="sub">
             Sur {luck.overall.count} 5★ (hors premier de chaque bannière), tu as eu besoin de moins de vœux que
             <b>{percentText(luck.overall.percentile)}</b> des joueurs.
@@ -85,7 +85,7 @@
         <div class="tile" style:--v={fifty.color}>
           <span class="eyebrow">50/50 personnage</span>
           <p class="num"><b>{fifty.won}</b> gagné{fifty.won > 1 ? 's' : ''} sur {fifty.played}</p>
-          <p class="muted">Attendu ≈ {one.format(fifty.expectedWon)} · <span class="tag">{fifty.word}</span></p>
+          <p class="muted">Attendu ≈&nbsp;{one.format(fifty.expectedWon)} · <span class="tag">{fifty.word}</span></p>
         </div>
       {/if}
     </div>
@@ -103,26 +103,19 @@
 {/if}
 
 <style>
+  .luck {
+    container-type: inline-size;
+  }
   .overall {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(220px, 340px);
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
-    gap: 14px 28px;
-    margin-top: 14px;
-    padding: 16px 18px;
-    border-radius: var(--radius-m);
-    border: 1px solid color-mix(in srgb, var(--v) 45%, transparent);
-    background: color-mix(in srgb, var(--v) 9%, transparent);
-  }
-  .word {
-    font-family: var(--font-display);
-    font-size: 26px;
-    font-weight: 600;
-    color: var(--v);
+    gap: 12px 28px;
+    margin-top: 6px;
   }
   .sub {
-    margin-top: 4px;
-    font-size: 13.5px;
+    margin-top: 6px;
+    font-size: 14px;
     color: var(--text-2);
   }
   .sub b {
@@ -131,7 +124,7 @@
   .scale {
     position: relative;
     height: 9px;
-    margin-bottom: 18px;
+    margin-bottom: 22px;
     border-radius: 99px;
     background: linear-gradient(90deg, var(--unlikely), var(--risky), var(--likely), var(--safe));
     opacity: 0.9;
@@ -143,13 +136,12 @@
     height: 19px;
     margin-left: -2px;
     border-radius: 3px;
-    background: #fff;
-    box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+    background: var(--text);
   }
   .scale span {
     position: absolute;
     top: 14px;
-    font-size: 11px;
+    font-size: 13px;
     color: var(--text-3);
   }
   .scale .l {
@@ -165,9 +157,9 @@
   }
   .grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-    gap: 18px;
-    margin-top: 16px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-top: 14px;
     align-items: start;
   }
   table {
@@ -177,7 +169,7 @@
   }
   th,
   td {
-    padding: 8px 6px;
+    padding: 7px 4px;
     text-align: right;
     border-bottom: 1px solid var(--line);
   }
@@ -187,44 +179,45 @@
     color: var(--text-2);
   }
   th small {
+    font-size: 13px;
     color: var(--text-3);
   }
   thead th {
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 13px;
     color: var(--text-3);
     font-weight: 600;
   }
   .tag {
     display: inline-block;
-    padding: 2px 9px;
-    border-radius: 99px;
-    border: 1px solid color-mix(in srgb, var(--v, var(--text-3)) 55%, transparent);
+    font-weight: 600;
     color: var(--v, var(--text-2));
-    font-size: 12.5px;
+    font-size: 13px;
     white-space: nowrap;
   }
   .tile {
-    padding: 14px 16px;
-    border-radius: var(--radius-m);
-    border: 1px solid var(--line);
-    background: rgba(8, 11, 28, 0.4);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    padding: 14px 4px 0 0;
   }
   .tile .num {
-    margin-top: 8px;
-    font-size: 15px;
+    font-size: 14px;
+  }
+  .tile > .muted {
+    grid-column: 1 / -1;
+    text-align: right;
   }
   .tile .num b {
-    font-size: 30px;
-    color: var(--v);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 22px;
   }
   .tile .muted {
     margin-top: 4px;
     font-size: 13px;
   }
   .how {
-    margin-top: 16px;
+    margin-top: 6px;
     font-size: 13px;
     color: var(--text-3);
   }
@@ -237,10 +230,25 @@
     line-height: 1.55;
     max-width: 760px;
   }
-  @media (max-width: 800px) {
-    .overall,
-    .grid {
-      grid-template-columns: minmax(0, 1fr);
+  @container (max-width: 420px) {
+    th,
+    td {
+      padding: 8px 3px;
+      font-size: 13px;
+    }
+    th small {
+      display: block;
+    }
+    table .tag {
+      text-align: right;
+      white-space: normal;
+    }
+  }
+  @container (max-width: 290px) {
+    thead th,
+    td {
+      overflow-wrap: anywhere;
+      hyphens: auto;
     }
   }
 </style>

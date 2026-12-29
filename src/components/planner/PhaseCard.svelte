@@ -82,15 +82,16 @@
     <div class="add">
       <button type="button" class="btn" disabled={planner.full} onclick={() => planner.addObjective(slot.id, 'character')}>+ Personnage</button>
       <button type="button" class="btn" disabled={planner.full} onclick={() => planner.addObjective(slot.id, 'weapon')}>+ Arme</button>
-      {#if objectives.length === 0}<span class="muted none">Aucun objectif sur cette phase.</span>{/if}
-      {#if planner.full}<span class="muted none">Maximum atteint.</span>{/if}
+      {#if objectives.length === 0 || planner.full}
+        <span class="muted none">{#if objectives.length === 0}Aucun objectif sur cette phase.{/if} {#if planner.full}Maximum atteint.{/if}</span>
+      {/if}
     </div>
 
     <details class="income" bind:open>
       <summary>
         <span class="k">Revenu de la phase</span>
         <span class="v">{formatInteger(income.primogems)} primogemmes{income.fates > 0 ? ` + ${formatInteger(income.fates)} destin${income.fates > 1 ? 's' : ''}` : ''}</span>
-        <span class="muted">≈ {formatPulls(incomeInPulls(income))}</span>
+        <span class="muted">≈&nbsp;{formatPulls(incomeInPulls(income))}</span>
         {#if custom}<span class="tag edited">réglé à la main</span>{/if}
       </summary>
       <div class="fields">
@@ -138,127 +139,133 @@
 <style>
   .phase {
     position: relative;
-    padding-left: 30px;
+    padding-left: 26px;
     list-style: none;
   }
   /* The timeline: a vertical gold thread with a dot per phase. */
   .phase::before {
     content: '';
     position: absolute;
-    left: 7px;
+    left: 6px;
     top: 0;
-    bottom: -16px;
+    bottom: -10px;
     width: 2px;
-    background: linear-gradient(180deg, rgba(242, 187, 75, 0.5), rgba(242, 187, 75, 0.12));
+    background: var(--line-strong);
   }
   .phase:last-child::before {
     bottom: 50%;
-    background: linear-gradient(180deg, rgba(242, 187, 75, 0.35), transparent);
+    background: linear-gradient(var(--line-strong), transparent);
   }
   .dot {
     position: absolute;
     left: 0;
-    top: 22px;
-    width: 16px;
-    height: 16px;
+    top: 15px;
+    width: 14px;
+    height: 14px;
     border-radius: 50%;
-    background: var(--bg-1);
+    background: var(--page);
     border: 2px solid var(--gold);
-    box-shadow: 0 0 10px rgba(242, 187, 75, 0.4);
   }
   .estimated .dot {
-    border-style: dashed;
     border-color: var(--text-3);
-    box-shadow: none;
   }
   .current .dot {
     background: var(--gold);
-    box-shadow: 0 0 14px var(--gold);
   }
   .current .card {
-    border-color: rgba(242, 187, 75, 0.45);
+    border-color: var(--gold);
   }
+  /* announced phases carry the gold angles, estimated ones do not */
   .estimated .card {
-    border-style: dashed;
-    border-color: var(--line-strong);
+    --tick: 0px;
+  }
+  /* Three lines at most: the phase, what is aimed at, then its income on the left and the two buttons on the right. */
+  .card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 10px 16px 6px;
   }
   header {
-    margin-bottom: 12px;
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 12px;
   }
   .title {
     display: flex;
-    align-items: center;
     flex-wrap: wrap;
-    gap: 8px 10px;
+    align-items: center;
+    gap: 0 9px;
   }
   h3 {
     font-family: var(--font-display);
-    font-size: 21px;
+    font-size: 17px;
     font-weight: 600;
+    white-space: nowrap;
   }
   .tag {
-    padding: 2px 9px;
-    border-radius: 99px;
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    border: 1px solid var(--line-strong);
+    padding: 0 8px;
+    border-radius: 3px;
+    background: var(--veil);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
     color: var(--text-3);
   }
   .tag.now {
-    color: #231a05;
-    background: var(--gold);
-    border-color: var(--gold);
+    color: var(--on-gold);
+    background: var(--gold-fill);
   }
   .tag.est {
     cursor: help;
   }
   .tag.edited {
     color: var(--gold-3);
-    border-color: rgba(242, 187, 75, 0.5);
-    text-transform: none;
-    letter-spacing: 0;
-    font-weight: 600;
   }
   .dates {
-    margin-top: 2px;
-    font-size: 13.5px;
+    font-size: 14px;
     color: var(--text-2);
   }
   .featured {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px 18px;
-    margin-top: 6px;
-    font-size: 12.5px;
+    flex-basis: 100%;
+    gap: 0 18px;
+    font-size: 13px;
     color: var(--text-2);
   }
   .featured b {
     margin-right: 6px;
-    font-size: 10.5px;
     font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
     color: var(--text-3);
   }
   .objectives {
+    container: goals / inline-size;
+    grid-column: 1 / -1;
     list-style: none;
-    margin: 0 0 12px;
+    margin: 6px 0 0;
     padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
   }
   .add {
+    grid-row: 3;
+    grid-column: 2;
+    align-self: start;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
+    justify-content: flex-end;
+    gap: 4px 8px;
+    padding: 4px 0;
   }
   .add .btn {
-    padding: 6px 12px;
+    min-height: var(--tap-s);
+    padding: 2px 13px;
     border-style: dashed;
+  }
+  .none {
+    order: -1;
   }
   .add .btn:hover:not(:disabled) {
     border-color: var(--gold);
@@ -270,16 +277,21 @@
     cursor: default;
   }
   .none {
-    font-size: 12.5px;
+    font-size: 13px;
   }
   .income {
-    margin-top: 14px;
-    padding-top: 12px;
+    grid-row: 3;
+    grid-column: 1 / -1;
+    align-self: start;
+    margin-top: 0;
     border-top: 1px solid var(--line);
   }
   summary {
+    width: fit-content;
+    max-width: calc(100% - 226px); /* leaves the room of the two buttons */
+    min-height: calc(var(--tap-s) + 8px);
     display: flex;
-    align-items: baseline;
+    align-items: center;
     flex-wrap: wrap;
     gap: 4px 12px;
     cursor: pointer;
@@ -293,7 +305,7 @@
   summary::before {
     content: '▸';
     color: var(--gold);
-    font-size: 11px;
+    font-size: 13px;
     transition: transform 0.15s var(--ease);
   }
   details[open] > summary::before {
@@ -308,7 +320,7 @@
   }
   .fields {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
     gap: 14px 20px;
     margin-top: 12px;
   }
@@ -320,11 +332,13 @@
   }
   .link {
     margin-top: 6px;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
+    text-align: left;
     color: var(--gold-2);
-    font-size: 12px;
+    font-size: 13px;
     text-decoration: underline;
     text-underline-offset: 3px;
   }
@@ -339,6 +353,69 @@
   }
   .income-actions:empty {
     display: none;
+  }
+  .income[open] {
+    padding-bottom: 10px;
+  }
+  /* Nothing aimed at yet: the title and the two buttons share the first line. */
+  .card:not(:has(.objectives)) header {
+    grid-row: 1;
+    grid-column: 1;
+    padding-bottom: 8px;
+  }
+  .card:not(:has(.objectives)) .add {
+    display: contents;
+  }
+  .card:not(:has(.objectives)) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .card:not(:has(.objectives)) .btn {
+    grid-row: 1;
+    width: auto;
+    margin: 0 0 8px 8px;
+  }
+  .card:not(:has(.objectives)) .income {
+    grid-row: 2;
+  }
+  .card:not(:has(.objectives)) .income-actions .btn {
+    margin: 0;
+  }
+  .card:not(:has(.objectives)) .none {
+    grid-row: 2;
+    grid-column: 2 / -1;
+    justify-self: end;
+    align-self: start;
+    line-height: calc(var(--tap-s) + 8px);
+  }
+  @media (max-width: 720px) {
+    .card,
+    .card:not(:has(.objectives)) {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 10px 12px 4px;
+    }
+    .card .add,
+    .card:not(:has(.objectives)) .add {
+      grid-row: auto;
+      grid-column: 1;
+      display: flex;
+      justify-content: flex-start;
+      padding: 8px 0;
+    }
+    .card:not(:has(.objectives)) .btn {
+      margin: 0;
+    }
+    .card .income,
+    .card:not(:has(.objectives)) .income {
+      grid-row: auto;
+    }
+    summary {
+      max-width: none;
+    }
+    .card:not(:has(.objectives)) .none {
+      order: 1;
+      justify-self: start;
+      line-height: 1.4;
+    }
   }
   @media (max-width: 560px) {
     .phase {

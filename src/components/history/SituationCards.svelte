@@ -31,13 +31,13 @@
     <div class="section-head">
       <h2 id="situation-title" class="eyebrow">Ma situation actuelle</h2>
       <span class="muted">
-        {formatInteger(analysis.totalPulls)} vœux au total{#if lastTime}
+        {formatInteger(analysis.totalPulls)} vœux au total{#if lastTime}{' '}
           · dernier vœu le {formatDay(lastTime)}{/if}
       </span>
     </div>
 
     <div class="cards">
-      <article class="card">
+      <article>
         <h3>Bannière personnage</h3>
         <p class="big">
           {#if !analysis.character.pityIsExact}<span class="atleast" title={analysis.character.unrecognisedSinceFive > 0 ? 'Des vœux récents portent sur un objet inconnu du site : le compteur réel peut être différent.' : 'Aucun 5★ dans l’historique : le compteur réel est peut-être plus haut.'}>au moins</span>{/if}
@@ -62,7 +62,7 @@
         </ul>
       </article>
 
-      <article class="card">
+      <article>
         <h3>Bannière arme</h3>
         <p class="big">
           {#if !analysis.weapon.pityIsExact}<span class="atleast" title={analysis.weapon.unrecognisedSinceFive > 0 ? 'Des vœux récents portent sur un objet inconnu du site : le compteur réel peut être différent.' : 'Aucun 5★ dans l’historique : le compteur réel est peut-être plus haut.'}>au moins</span>{/if}
@@ -103,35 +103,47 @@
 
 <style>
   .section-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 4px 16px;
-    margin-bottom: 12px;
     font-size: 13px;
   }
-  .cards {
+  .section-head .muted {
+    display: block;
+    margin-top: 2px;
+    padding-left: 22px;
+  }
+  article {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  article > :global(*) {
+    grid-column: 1 / -1;
+  }
+  article > h3 {
+    grid-column: 1;
+  }
+  article > .big {
+    grid-row: 1;
+    grid-column: 2;
   }
   h3 {
     font-family: var(--font-display);
-    font-size: 19px;
+    font-size: 17px;
     font-weight: 600;
     color: var(--gold-3);
   }
   .big {
-    margin-top: 6px;
     display: flex;
     align-items: baseline;
-    gap: 8px;
+    gap: 6px;
   }
   .big strong {
-    font-size: 44px;
+    font-family: var(--font-display);
+    font-size: 34px;
     line-height: 1.05;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--text);
   }
   .of {
@@ -139,65 +151,65 @@
     font-size: 16px;
   }
   .atleast {
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--risky);
+    font-size: 14px;
+    color: var(--text-2);
     cursor: help;
   }
   .hint {
-    margin-top: 8px;
-    font-size: 12.5px;
+    margin-top: 4px;
+    font-size: 13px;
     color: var(--text-3);
     line-height: 1.45;
   }
   .chips {
     list-style: none;
-    margin: 12px 0 0;
+    margin: 8px 0 0;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
   }
   .chips li {
-    padding: 4px 11px;
-    border-radius: 99px;
-    border: 1px solid var(--line-strong);
-    background: rgba(255, 255, 255, 0.03);
+    padding: 2px 9px;
+    border-radius: 3px;
+    background: var(--veil);
     font-size: 13px;
     color: var(--text-2);
   }
   .chips li.good {
-    border-color: rgba(76, 195, 138, 0.55);
-    background: rgba(76, 195, 138, 0.1);
-    color: #bdf0d6;
+    background: color-mix(in srgb, var(--safe) 10%, transparent);
+    color: var(--good-tx);
   }
   .chips li.warn {
-    border-color: rgba(240, 138, 75, 0.55);
     color: var(--risky);
   }
   .chips small {
     margin-left: 6px;
-    font-size: 10.5px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 13px;
     color: var(--text-3);
   }
   .others {
-    margin-top: 12px;
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
     font-size: 13px;
   }
   .use {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 10px 16px;
-    margin-top: 14px;
+    flex-direction: column;
+    text-align: center;
+    gap: 6px;
+    margin-top: 12px;
     font-size: 13px;
   }
-  @media (max-width: 760px) {
+  /* A tablet is wide enough for the two banners side by side. */
+  @media (min-width: 721px) and (max-width: 1080px) {
     .cards {
-      grid-template-columns: minmax(0, 1fr);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 36px;
+      align-items: start;
     }
   }
 </style>

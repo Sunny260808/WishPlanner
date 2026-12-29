@@ -65,10 +65,10 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 6px 16px;
-    margin-bottom: 14px;
+    margin-bottom: 10px;
   }
   .note {
-    font-size: 12.5px;
+    font-size: 13px;
     max-width: 640px;
   }
   .phases {
@@ -77,14 +77,14 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 10px;
   }
   .orphans {
     margin-bottom: 16px;
     padding: 12px 16px;
     border-radius: var(--radius-m);
-    border: 1px solid rgba(239, 106, 94, 0.4);
-    background: rgba(239, 106, 94, 0.08);
+    border: 1px solid color-mix(in srgb, var(--unlikely) 40%, transparent);
+    background: color-mix(in srgb, var(--unlikely) 8%, transparent);
     font-size: 13.5px;
     color: var(--text-2);
   }
@@ -121,7 +121,7 @@
     gap: 12px;
   }
   .more p {
-    font-size: 12.5px;
+    font-size: 13px;
     line-height: 1.55;
     max-width: 760px;
   }

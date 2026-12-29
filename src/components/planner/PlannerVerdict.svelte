@@ -7,6 +7,7 @@
   import { formatCalendarDate } from '../../lib/timeline'
   import { verdictFor } from '../../lib/verdict'
   import { planner } from '../../state/planner.svelte'
+  import Dial from '../Dial.svelte'
 
   interface Props {
     result: TimelineResult
@@ -23,8 +24,6 @@
   })
 
   const verdict = $derived(verdictFor(all))
-  const R = 62
-  const CIRC = 2 * Math.PI * R
   const margin = $derived(halfWidth95(result.all, result.runs) * 100)
   const target90 = $derived(result.extra.find((e) => e.probability === 0.9))
   const delta = $derived(planner.comparison ? result.all - planner.comparison.all : null)
@@ -34,18 +33,12 @@
   const busy = $derived(planner.status === 'computing' || planner.status === 'refining')
 </script>
 
-<section class="card verdict" class:busy style:--v={verdict.color} aria-label="Verdict du plan">
+<section class="verdict" class:busy style:--v={verdict.color} aria-label="Verdict du plan">
   <div class="top">
-    <div class="ring" role="img" aria-label="{formatPercent(all)} de chances de tout obtenir">
-      <svg viewBox="0 0 150 150">
-        <circle class="track" cx="75" cy="75" r={R} />
-        <circle class="arc" cx="75" cy="75" r={R} stroke-dasharray={CIRC} stroke-dashoffset={CIRC * (1 - shown.current)} transform="rotate(-90 75 75)" />
-      </svg>
-      <div class="num" class:long={formatPercent(shown.current).length > 6}>{formatPercent(shown.current)}</div>
-    </div>
+    <Dial shown={shown.current} color={verdict.color} label="{formatPercent(all)} de chances de tout obtenir" dim={busy} />
 
     <div class="text">
-      <span class="badge">{verdict.label}</span>
+      <span class="verdict-word">{verdict.label}</span>
       <p class="plan">{title}{count > 1 ? ' à obtenir en temps voulu' : ''}</p>
       <p class="budget">
         avec <strong>{formatPulls(planner.budget.start)}</strong> aujourd’hui
@@ -89,7 +82,7 @@
     {/if}
   </div>
 
-  <div class="actions">
+  <div class="actions wide">
     {#if planner.comparison}
       <span class="ghost-chip" title={planner.comparison.label}>
         <i></i> Comparaison gardée
@@ -108,156 +101,127 @@
 
 <style>
   .verdict {
-    border-color: color-mix(in srgb, var(--v) 45%, transparent);
-    box-shadow:
-      var(--shadow-card),
-      0 0 60px -30px var(--v);
-    transition:
-      border-color 0.4s var(--ease),
-      box-shadow 0.4s var(--ease);
-  }
-  .top {
-    display: flex;
-    gap: 26px;
-    align-items: center;
-    flex-wrap: wrap;
-  }
-  .ring {
-    position: relative;
-    width: 170px;
-    height: 170px;
-    flex: none;
-  }
-  svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
-  .track {
-    fill: none;
-    stroke: rgba(255, 255, 255, 0.07);
-    stroke-width: 9;
-  }
-  .arc {
-    fill: none;
-    stroke: var(--v);
-    stroke-width: 9;
-    stroke-linecap: round;
-    filter: drop-shadow(0 0 7px var(--v));
-    transition: stroke 0.4s var(--ease);
-  }
-  .busy .arc {
-    opacity: 0.8;
-  }
-  .num {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-display);
-    font-size: 38px;
-    font-weight: 600;
-    letter-spacing: -0.5px;
-    color: var(--v);
-    white-space: nowrap;
-  }
-  .num.long {
-    font-size: 28px;
+    text-align: center;
   }
   .text {
-    flex: 1;
-    min-width: 220px;
-  }
-  .badge {
-    display: inline-block;
-    padding: 3px 14px;
-    border-radius: 99px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--v);
-    background: color-mix(in srgb, var(--v) 16%, transparent);
-    border: 1px solid color-mix(in srgb, var(--v) 45%, transparent);
+    margin-top: 8px;
   }
   .plan {
-    margin-top: 10px;
+    margin-top: 6px;
     font-family: var(--font-display);
-    font-size: 24px;
-    line-height: 1.2;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
     color: var(--text);
   }
   .budget {
-    margin-top: 4px;
+    margin-top: 6px;
+    text-wrap: balance;
     color: var(--text-2);
   }
   .budget strong {
-    color: var(--gold-3);
+    color: var(--gold-2);
     font-weight: 600;
   }
   .summary {
-    margin-top: 10px;
-    font-size: 14px;
+    margin-top: 4px;
     color: var(--text-2);
+    text-wrap: balance;
   }
+  /* Ledger lines: name, dots, figure. */
   .stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 10px;
-    margin-top: 20px;
+    margin-top: 16px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    text-align: left;
   }
   .stats > div {
     display: flex;
-    flex-direction: column;
-    gap: 1px;
-    padding: 10px 14px;
-    border-radius: var(--radius-m);
-    background: rgba(8, 11, 28, 0.45);
-    border: 1px solid var(--line);
-  }
-  .precision {
-    cursor: help;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 8px;
+    padding: 3px 0;
   }
   .k {
-    font-size: 11.5px;
-    color: var(--text-3);
+    flex: 1;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    color: var(--text-2);
+  }
+  .k::after {
+    content: '';
+    flex: 1;
+    min-width: 14px;
+    border-bottom: 2px dotted var(--line-strong);
   }
   .v {
-    font-size: 17px;
+    font-family: var(--font-display);
+    font-size: 18px;
     font-weight: 600;
   }
   .sub {
-    font-size: 11.5px;
+    flex-basis: 100%;
+    margin-top: -2px;
+    text-align: right;
+    font-size: 13px;
     color: var(--text-3);
   }
-  .boost {
-    border-color: rgba(242, 187, 75, 0.35);
-  }
   .boost .v {
-    color: var(--gold-3);
+    color: var(--gold-2);
+  }
+  @media (min-width: 721px) and (max-width: 1080px) {
+    .verdict {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      gap: 0 34px;
+      align-items: start;
+    }
+    .top {
+      display: contents;
+    }
+    .top > :global(:first-child) {
+      grid-row: 1 / 3;
+    }
+    .text {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: end;
+      text-align: left;
+    }
+    .stats {
+      grid-row: 2;
+      grid-column: 2;
+    }
+    .verdict > :global(.wide) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .precision {
+    cursor: help;
   }
   .actions {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 8px 14px;
-    margin-top: 16px;
-    padding-top: 14px;
-    border-top: 1px solid var(--line);
+    gap: 4px;
+    margin-top: 10px;
   }
   .hint {
-    font-size: 12.5px;
+    font-size: 13px;
   }
   .ghost-chip {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     max-width: 100%;
-    padding: 5px 6px 5px 12px;
+    padding-left: 16px;
     border-radius: 99px;
     border: 1px dashed var(--line-strong);
-    font-size: 12.5px;
+    font-size: 14px;
     color: var(--text-2);
   }
   .ghost-chip i {
@@ -265,39 +229,17 @@
     border-top: 2px dashed var(--text-3);
   }
   .ghost-chip button {
-    width: 22px;
-    height: 22px;
+    width: 40px;
+    height: 40px;
     border: 0;
     border-radius: 50%;
     background: none;
-    color: var(--text-3);
-    font-size: 16px;
+    color: var(--text-2);
+    font-size: 18px;
     line-height: 1;
   }
   .ghost-chip button:hover {
     color: var(--text);
-    background: rgba(255, 255, 255, 0.08);
-  }
-  @media (max-width: 560px) {
-    .top {
-      gap: 16px;
-      justify-content: center;
-    }
-    .ring {
-      width: 150px;
-      height: 150px;
-    }
-    .num {
-      font-size: 32px;
-    }
-    .num.long {
-      font-size: 24px;
-    }
-    .plan {
-      font-size: 21px;
-    }
-    .stats {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    background: var(--veil);
   }
 </style>

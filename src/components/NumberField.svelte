@@ -137,8 +137,8 @@
     display: flex;
     align-items: stretch;
     border: 1px solid var(--line-strong);
-    border-radius: var(--radius-m);
-    background: rgba(8, 11, 28, 0.55);
+    border-radius: var(--radius-s);
+    background: var(--well);
     overflow: hidden;
     transition:
       border-color 0.15s var(--ease),
@@ -146,7 +146,7 @@
   }
   .field:focus-within {
     border-color: var(--gold);
-    box-shadow: 0 0 0 3px rgba(242, 187, 75, 0.16);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 16%, transparent);
   }
   .field.warn {
     border-color: var(--unlikely);
@@ -156,8 +156,8 @@
     display: flex;
     align-items: center;
     min-width: 0;
-    padding: 0 6px;
-    gap: 6px;
+    padding: 0 4px;
+    gap: 4px;
   }
   input {
     flex: 1;
@@ -167,28 +167,25 @@
     border: 0;
     outline: none;
     text-align: center;
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 600;
-    padding: 9px 0;
+    padding: 0;
+    min-height: var(--tap);
     color: var(--text);
     font-variant-numeric: tabular-nums;
   }
-  .lg input {
-    font-size: 22px;
-    padding: 11px 0;
-    font-family: var(--font-display);
-  }
   .unit {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-3);
     white-space: nowrap;
   }
   .step {
-    width: 38px;
+    flex: none;
+    width: var(--tap-s);
     border: 0;
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--veil);
     color: var(--text-2);
-    font-size: 19px;
+    font-size: 17px;
     line-height: 1;
     user-select: none;
     touch-action: manipulation;
@@ -207,7 +204,7 @@
     color: var(--gold-2);
   }
   .step:active:not(:disabled) {
-    background: rgba(242, 187, 75, 0.26);
+    background: color-mix(in srgb, var(--gold) 26%, transparent);
   }
   .step:disabled {
     opacity: 0.3;
@@ -215,7 +212,7 @@
   }
   .notice {
     min-height: 0;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--unlikely);
     margin: 0;
   }

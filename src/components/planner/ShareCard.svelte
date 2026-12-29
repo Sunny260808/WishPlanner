@@ -51,45 +51,53 @@
   }
 </script>
 
-<section class="card share">
-  <h2 class="eyebrow">Partager ce plan</h2>
-  <p>Le lien contient tes objectifs et ton revenu. Ni ta réserve, ni ta pity, ni tes garanties, ni ton historique.</p>
-  <details>
-    <summary>Voir ce que contient le lien</summary>
-    <ul>
-      {#each lines as line, i (i)}<li>{line.phase} : {line.goal}</li>{/each}
-    </ul>
-    <p>Revenu : {incomeSummary(shown)}.</p>
-  </details>
-  <button type="button" class="btn gold" onclick={copyLink}>Copier le lien</button>
-  <button type="button" class="btn" onclick={() => copy(summary(), 'Résumé copié.')}>Copier un résumé en texte</button>
-  {#if local}<p class="muted">Ce site tourne sur ton PC : le lien ne marchera que chez toi.</p>{/if}
-  <p class="message" role="status">{message}</p>
-  {#if manual}
-    <textarea readonly rows="4" aria-label="Texte à copier" value={manual} onfocus={(event) => event.currentTarget.select()}></textarea>
-  {/if}
+<section class="pages">
+  <div class="side">
+    <h2 class="eyebrow">Partager ce plan</h2>
+    <p>Le lien contient tes objectifs et ton revenu. Ni ta réserve, ni ta pity, ni tes garanties, ni ton historique.</p>
+  </div>
+  <div class="side">
+    <div class="actions">
+      <button type="button" class="btn gold" onclick={copyLink}>Copier le lien</button>
+      <button type="button" class="btn" onclick={() => copy(summary(), 'Résumé copié.')}>Copier un résumé en texte</button>
+    </div>
+    {#if local}<p class="muted">Ce site tourne sur ton PC : le lien ne marchera que chez toi.</p>{/if}
+    <p class="message" role="status">{message}</p>
+    {#if manual}
+      <textarea readonly rows="4" aria-label="Texte à copier" value={manual} onfocus={(event) => event.currentTarget.select()}></textarea>
+    {/if}
+    <details>
+      <summary>Voir ce que contient le lien</summary>
+      <ul>
+        {#each lines as line, i (i)}<li>{line.phase} : {line.goal}</li>{/each}
+      </ul>
+      <p>Revenu : {incomeSummary(shown)}.</p>
+    </details>
+  </div>
 </section>
 
 <style>
-  .share {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    font-size: 13px;
+  section {
+    font-size: 14px;
     color: var(--text-2);
     overflow-wrap: anywhere;
   }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .muted {
+    font-size: 13px;
+  }
   summary {
     cursor: pointer;
-    color: var(--text-3);
+    color: var(--gold-3);
     padding: 4px 0;
   }
   ul {
     margin: 6px 0;
     padding-left: 18px;
-  }
-  .btn {
-    min-height: 40px;
   }
   .message:empty {
     display: none;
@@ -100,7 +108,7 @@
   textarea {
     width: 100%;
     resize: vertical;
-    background: var(--bg-1);
+    background: var(--well);
     color: var(--text);
     border: 1px solid var(--line-strong);
     border-radius: var(--radius-s);

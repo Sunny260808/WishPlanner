@@ -15,19 +15,30 @@
   let details = $state<string | null>(null)
   let busy = $state(false)
   let dragging = $state(false)
-  let result = $state<string[] | null>(null)
+  /** What the last import did, and in which profile (null: the account could not be imported). */
+  let result = $state<{ profileId: string | null; text: string }[]>([])
   let userOpened = $state(false)
   /** Per account of the file: the profile it goes to (an id, or NEW), and the name if it is new. */
   let targets = $state<string[]>([])
   let names = $state<string[]>([])
+  // A profile deleted while the file is being looked at can no longer receive an account: back to a new profile.
+  $effect(() => {
+    targets.forEach((target, i) => {
+      if (target !== NEW && !history.data.profiles.some((p) => p.id === target)) targets[i] = NEW
+    })
+  })
 
   const hasPulls = $derived((history.analysis?.totalPulls ?? 0) > 0)
-  const expanded = $derived(!hasPulls || userOpened || parsed !== null || result !== null)
+  /** A deleted profile takes its line with it. */
+  const outcome = $derived(
+    result.filter(({ profileId }) => (profileId === null ? history.data.profiles.length > 0 : history.data.profiles.some((p) => p.id === profileId))),
+  )
+  const expanded = $derived(!hasPulls || userOpened || parsed !== null || outcome.length > 0)
 
   function resetMessages() {
     error = null
     details = null
-    result = null
+    result = []
   }
 
   async function load(file: File | undefined) {
@@ -102,17 +113,17 @@
 
   function doImport() {
     if (!parsed || duplicateTarget) return
-    const lines: string[] = []
+    const lines: typeof result = []
     parsed.accounts.forEach((account, i) => {
-      const outcome = history.importInto(targets[i] === NEW ? { name: names[i] } : { id: targets[i] }, account.banners)
-      const profile = outcome && history.data.profiles.find((p) => p.id === outcome.profileId)
-      if (!outcome || !profile) {
-        lines.push(`« ${account.label} » n’a pas été importé : tu as atteint le nombre maximal de profils.`)
-      } else if (outcome.added === 0) {
-        lines.push(`« ${profile.name} » : rien de nouveau, ces ${formatInteger(outcome.known)} vœux étaient déjà connus.`)
+      const imported = history.importInto(targets[i] === NEW ? { name: names[i] } : { id: targets[i] }, account.banners)
+      const profile = imported && history.data.profiles.find((p) => p.id === imported.profileId)
+      if (!imported || !profile) {
+        lines.push({ profileId: null, text: `« ${account.label} » n’a pas été importé : tu as atteint le nombre maximal de profils.` })
+      } else if (imported.added === 0) {
+        lines.push({ profileId: profile.id, text: `« ${profile.name} » : rien de nouveau, ces ${formatInteger(imported.known)} vœux étaient déjà connus.` })
       } else {
-        const known = outcome.known > 0 ? `, ${formatInteger(outcome.known)} déjà connus` : ''
-        lines.push(`« ${profile.name} » : ${formatInteger(outcome.added)} nouveaux vœux ajoutés${known}.`)
+        const known = imported.known > 0 ? `, ${formatInteger(imported.known)} déjà connus` : ''
+        lines.push({ profileId: profile.id, text: `« ${profile.name} » : ${formatInteger(imported.added)} nouveaux vœux ajoutés${known}.` })
       }
     })
     parsed = null
@@ -236,9 +247,9 @@
           {#if details}<small>{details}</small>{/if}
         </p>
       {/if}
-      {#if result}
+      {#if outcome.length > 0}
         <div class="done">
-          {#each result as line (line)}<p>✓ {line}</p>{/each}
+          {#each outcome as line, i (i)}<p>{line.profileId === null ? '' : '✓ '}{line.text}</p>{/each}
         </div>
       {/if}
       {#if history.saveFailed}
@@ -251,23 +262,30 @@
 </section>
 
 <style>
+  .import {
+    padding-block: 9px;
+  }
   .head {
+    min-height: var(--tap);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+  }
+  .head .btn {
+    flex: none;
   }
   .drop {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 4px;
-    margin-top: 14px;
-    padding: 30px 16px;
+    margin-top: 8px;
+    padding: 22px 16px;
     text-align: center;
     border: 1.5px dashed var(--line-strong);
     border-radius: var(--radius-l);
-    background: rgba(8, 11, 28, 0.4);
+    background: var(--well);
     cursor: pointer;
     transition:
       border-color 0.15s var(--ease),
@@ -300,7 +318,7 @@
   }
   .privacy {
     margin-top: 12px;
-    font-size: 12.5px;
+    font-size: 13px;
     color: var(--text-3);
   }
   .file {
@@ -318,7 +336,7 @@
     padding: 14px 16px;
     border-radius: var(--radius-m);
     border: 1px solid var(--line);
-    background: rgba(8, 11, 28, 0.4);
+    background: var(--well);
   }
   .account-head {
     display: flex;
@@ -349,15 +367,13 @@
     color: var(--text-2);
   }
   thead th {
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: 13px;
     color: var(--text-3);
     font-weight: 600;
   }
   .check {
     margin-top: 8px;
-    font-size: 12.5px;
+    font-size: 13px;
     color: var(--risky);
   }
   .check.ok {
@@ -373,16 +389,17 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-3);
   }
   .target select,
   .target input {
     min-width: 190px;
+    min-height: var(--tap);
     padding: 7px 10px;
     border-radius: var(--radius-s);
     border: 1px solid var(--line-strong);
-    background: rgba(8, 11, 28, 0.7);
+    background: var(--well);
     color: var(--text);
     font-size: 14px;
   }
@@ -399,27 +416,33 @@
     margin-top: 12px;
     padding: 10px 14px;
     border-radius: var(--radius-m);
-    background: rgba(239, 106, 94, 0.12);
-    border: 1px solid rgba(239, 106, 94, 0.4);
-    color: #ffc2bc;
+    background: color-mix(in srgb, var(--unlikely) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--unlikely) 40%, transparent);
+    color: var(--bad-tx);
     font-size: 13.5px;
   }
   .error small {
     display: block;
     margin-top: 4px;
     color: var(--text-3);
-    font-size: 12px;
+    font-size: 13px;
     word-break: break-word;
   }
   .done {
     margin-top: 12px;
     padding: 10px 14px;
     border-radius: var(--radius-m);
-    background: rgba(76, 195, 138, 0.1);
-    border: 1px solid rgba(76, 195, 138, 0.4);
-    color: #bdf0d6;
+    background: color-mix(in srgb, var(--safe) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--safe) 40%, transparent);
+    color: var(--good-tx);
     font-size: 13.5px;
     display: grid;
     gap: 4px;
+  }
+  @media (max-width: 360px) {
+    .head {
+      flex-wrap: wrap;
+      gap: 8px 12px;
+    }
   }
 </style>

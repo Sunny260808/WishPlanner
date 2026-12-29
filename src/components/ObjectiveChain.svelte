@@ -24,7 +24,7 @@
   }
 </script>
 
-<section aria-labelledby="plan-title">
+<section class="card" aria-labelledby="plan-title">
   <div class="head">
     <h2 id="plan-title" class="eyebrow">Mon plan</h2>
     <span class="muted note">Les objectifs se jouent dans l’ordre, avec les mêmes vœux.</span>
@@ -110,169 +110,147 @@
     align-items: baseline;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 6px 16px;
-    margin-bottom: 12px;
+    gap: 4px 16px;
+    margin-bottom: 6px;
   }
   .note {
-    font-size: 12.5px;
+    font-size: 13px;
   }
   .chain {
+    container-type: inline-size;
     list-style: none;
     margin: 0;
     padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px 30px;
-    align-items: stretch;
   }
   .obj {
-    position: relative;
-    width: 176px;
-    padding: 12px 14px 12px;
-    border-radius: var(--radius-l);
-    border: 1px solid rgba(242, 187, 75, 0.38);
-    background: linear-gradient(180deg, rgba(34, 42, 84, 0.85), rgba(17, 22, 46, 0.92));
-    box-shadow: var(--shadow-card);
+    display: grid;
+    grid-template-columns: 34px minmax(104px, 0.8fr) auto minmax(120px, 1.4fr) auto;
+    align-items: center;
+    gap: 4px 18px;
+    min-height: calc(var(--tap) + 10px);
+    border-top: 1px solid var(--line);
     cursor: grab;
     transition:
-      border-color 0.15s var(--ease),
-      transform 0.15s var(--ease),
+      background 0.15s var(--ease),
       opacity 0.15s var(--ease);
   }
   .obj:hover {
-    border-color: rgba(255, 215, 122, 0.7);
-  }
-  .obj:not(.last)::after {
-    content: '›';
-    position: absolute;
-    right: -22px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 24px;
-    color: var(--gold);
-    opacity: 0.8;
+    background: var(--veil);
   }
   .obj.dragging {
     opacity: 0.4;
-    transform: scale(0.97);
   }
   .obj.over {
-    border-color: var(--gold-2);
-    box-shadow:
-      0 0 0 3px rgba(242, 187, 75, 0.25),
-      var(--shadow-card);
+    background: var(--gold-wash);
+    box-shadow: 0 -2px 0 var(--gold);
   }
   .top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 22px;
+    display: contents;
   }
   .rank {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-3);
+    gap: 8px;
+    padding-left: 4px;
+    font-family: var(--font-display);
+    font-size: 16px;
+    color: var(--text-2);
   }
   .dot {
+    flex: none;
     width: 9px;
     height: 9px;
     border-radius: 50%;
     background: var(--dot);
-    box-shadow: 0 0 8px var(--dot);
   }
   .tools {
+    grid-row: 1;
+    grid-column: 5;
     display: flex;
-    gap: 2px;
-    opacity: 0;
-    transition: opacity 0.15s var(--ease);
-  }
-  .obj:hover .tools,
-  .obj:focus-within .tools {
-    opacity: 1;
   }
   .tools button {
-    width: 22px;
-    height: 22px;
+    width: var(--tap-s);
+    height: var(--tap-s);
     border: 0;
-    border-radius: 6px;
+    border-radius: 50%;
     background: none;
-    color: var(--text-3);
-    font-size: 16px;
+    color: var(--text-2);
+    font-size: 20px;
     line-height: 1;
   }
+  /* The list reads from top to bottom: the ‹ › arrows turn with it. */
+  .tools button:not(.remove) {
+    transform: rotate(90deg);
+  }
   .tools button:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--veil);
     color: var(--text);
   }
   .tools button:disabled {
-    opacity: 0.25;
+    opacity: 0.3;
     cursor: default;
   }
-  .tools .remove:hover {
-    color: var(--unlikely);
-  }
   .kind {
-    margin-top: 2px;
-    font-size: 12px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--text-2);
+    grid-row: 1;
+    grid-column: 2;
+    font-size: 15px;
+    font-weight: 600;
   }
   .star {
     color: var(--gold);
   }
   .level {
+    grid-row: 1;
+    grid-column: 3;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    margin: 4px 0 8px;
+    gap: 4px;
   }
   .level output {
+    min-width: 2.4ch;
+    text-align: center;
     font-family: var(--font-display);
-    font-size: 38px;
+    font-size: 21px;
     font-weight: 600;
     line-height: 1.1;
-    background: linear-gradient(180deg, var(--gold-3), var(--gold));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--gold-2);
   }
   .level button {
-    width: 28px;
-    height: 28px;
+    width: var(--tap-s);
+    height: var(--tap-s);
     border-radius: 50%;
     border: 1px solid var(--line-strong);
-    background: rgba(255, 255, 255, 0.03);
-    color: var(--text-2);
-    font-size: 17px;
+    background: var(--well);
+    color: var(--text);
+    font-size: 16px;
     line-height: 1;
-    transition: all 0.15s var(--ease);
   }
   .level button:hover:not(:disabled) {
     border-color: var(--gold);
-    color: var(--gold-2);
     background: var(--gold-wash);
   }
   .level button:disabled {
-    opacity: 0.3;
+    opacity: 0.35;
     cursor: default;
   }
   .chance {
+    grid-row: 1;
+    grid-column: 4;
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-size: 13px;
+    gap: 12px;
     font-weight: 600;
     color: var(--c);
   }
+  .chance span {
+    min-width: 6ch;
+    text-align: right;
+  }
   .bar {
     flex: 1;
-    height: 4px;
+    height: 7px;
     border-radius: 99px;
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--track);
     overflow: hidden;
   }
   .bar i {
@@ -283,77 +261,77 @@
     transition: width 0.4s var(--ease);
   }
   .add-slot {
-    display: flex;
-    min-width: 176px;
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
   }
   .add,
-  .menu {
-    width: 100%;
-    min-height: 132px;
-    border-radius: var(--radius-l);
-  }
-  .add {
-    display: flex;
-    flex-direction: column;
+  .menu button {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    border: 1.5px dashed var(--line-strong);
-    background: rgba(255, 255, 255, 0.015);
-    color: var(--text-2);
-    font-size: 13px;
-    transition: all 0.15s var(--ease);
+    gap: 8px;
+    min-height: var(--tap);
+    padding: 4px 16px;
+    border-radius: 99px;
+    border: 1px solid var(--line-strong);
+    background: none;
+    color: var(--text);
+    font-size: 14px;
   }
-  .add:hover:not(:disabled) {
+  .add {
+    border-style: dashed;
+  }
+  .add:hover:not(:disabled),
+  .menu button:hover {
     border-color: var(--gold);
-    color: var(--gold-3);
     background: var(--gold-wash);
   }
   .add:disabled {
-    opacity: 0.45;
+    opacity: 0.55;
     cursor: default;
   }
   .plus {
-    font-size: 28px;
+    font-size: 17px;
     line-height: 1;
     color: var(--gold);
   }
   .menu {
     display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 10px;
-    border: 1px solid var(--line-strong);
-    background: rgba(17, 22, 46, 0.9);
-  }
-  .menu button {
-    flex: 1;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-m);
-    background: rgba(255, 255, 255, 0.03);
-    color: var(--text);
-    font-size: 14px;
-    transition: all 0.15s var(--ease);
-  }
-  .menu button:hover {
-    border-color: var(--gold);
-    background: var(--gold-wash);
+    flex-wrap: wrap;
+    gap: 8px;
   }
   .menu .cancel {
     flex: none;
-    padding: 4px;
-    font-size: 12px;
-    color: var(--text-3);
     border-color: transparent;
-    background: none;
+    color: var(--text-2);
   }
-  @media (max-width: 560px) {
+  @container (max-width: 590px) {
     .obj {
-      width: calc(50% - 15px);
-      min-width: 150px;
+      grid-template-columns: 34px minmax(0, 1fr) auto;
+      padding: 8px 0;
+      gap: 6px 10px;
     }
-    .obj:not(.last)::after {
-      display: none;
+    .tools {
+      grid-column: 3;
+    }
+    .level {
+      grid-row: 2;
+      grid-column: 1 / 3;
+    }
+    .chance {
+      grid-row: 2;
+      grid-column: 3;
+      min-width: 128px;
+    }
+  }
+  @container (max-width: 275px) {
+    .tools {
+      grid-row: 3;
+      grid-column: 1 / 4;
+      justify-self: end;
+    }
+    .chance {
+      min-width: 0;
     }
   }
 </style>

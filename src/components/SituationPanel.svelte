@@ -32,19 +32,21 @@
 </script>
 
 {#if hasCharacter}
-  <section class="card" aria-labelledby="char-title">
+  <section class="card sit" aria-labelledby="char-title">
     <h2 id="char-title" class="eyebrow">Bannière personnage</h2>
 
-    <label class="label" for="char-pity">Vœux depuis le dernier 5★</label>
-    <NumberField
-      id="char-pity"
-      label="Pity de la bannière personnage"
-      value={character.pity}
-      min={0}
-      max={PITY_SCALE.character.hard - 1}
-      unit="/ {PITY_SCALE.character.hard}"
-      onchange={(pity) => onCharacter({ pity })}
-    />
+    <div class="set">
+      <label for="char-pity">Vœux depuis le dernier 5★</label>
+      <NumberField
+        id="char-pity"
+        label="Pity de la bannière personnage"
+        value={character.pity}
+        min={0}
+        max={PITY_SCALE.character.hard - 1}
+        unit="/ {PITY_SCALE.character.hard}"
+        onchange={(pity) => onCharacter({ pity })}
+      />
+    </div>
     <PityGauge value={character.pity} soft={PITY_SCALE.character.soft} hard={PITY_SCALE.character.hard} />
     <p class="hint">{pityHint('character', character.pity)}</p>
 
@@ -58,27 +60,31 @@
     />
 
     <div class="group">
-      <span class="label" id="lost-label">50/50 perdus d’affilée</span>
-      <Segmented options={lostOptions} value={character.lost} label="50/50 perdus d’affilée" onchange={(lost) => onCharacter({ lost })} />
+      <div class="set">
+        <span id="lost-label">50/50 perdus d’affilée</span>
+        <Segmented options={lostOptions} value={character.lost} label="50/50 perdus d’affilée" onchange={(lost) => onCharacter({ lost })} />
+      </div>
       <p class="hint">Compteur de l’Éclat de radiance : chaque défaite améliore tes chances au 50/50 suivant.</p>
     </div>
   </section>
 {/if}
 
 {#if hasWeapon}
-  <section class="card" aria-labelledby="weapon-title">
+  <section class="card sit" aria-labelledby="weapon-title">
     <h2 id="weapon-title" class="eyebrow">Bannière arme</h2>
 
-    <label class="label" for="weapon-pity">Vœux depuis le dernier 5★</label>
-    <NumberField
-      id="weapon-pity"
-      label="Pity de la bannière arme"
-      value={weapon.pity}
-      min={0}
-      max={PITY_SCALE.weapon.hard - 1}
-      unit="/ {PITY_SCALE.weapon.hard}"
-      onchange={(pity) => onWeapon({ pity })}
-    />
+    <div class="set">
+      <label for="weapon-pity">Vœux depuis le dernier 5★</label>
+      <NumberField
+        id="weapon-pity"
+        label="Pity de la bannière arme"
+        value={weapon.pity}
+        min={0}
+        max={PITY_SCALE.weapon.hard - 1}
+        unit="/ {PITY_SCALE.weapon.hard}"
+        onchange={(pity) => onWeapon({ pity })}
+      />
+    </div>
     <PityGauge value={weapon.pity} soft={PITY_SCALE.weapon.soft} hard={PITY_SCALE.weapon.hard} />
     <p class="hint">{pityHint('weapon', weapon.pity)}</p>
 
@@ -103,37 +109,42 @@
 {/if}
 
 {#if !hasCharacter && !hasWeapon}
-  <section class="card empty">
+  <section class="card">
     <h2 class="eyebrow">Situation de départ</h2>
     <p class="hint">{emptyHint}</p>
   </section>
 {/if}
 
 <style>
-  .label {
-    display: block;
-    font-size: 13px;
-    color: var(--text-2);
-    margin: 14px 0 7px;
+  .set {
+    margin-top: 4px;
   }
   .hint {
-    font-size: 12.5px;
+    font-size: 13px;
     color: var(--text-3);
-    margin-top: 8px;
-    line-height: 1.45;
+    margin-top: 4px;
+    line-height: 1.4;
   }
   .divider {
     height: 1px;
     background: var(--line);
-    margin: 14px 0 8px;
+    margin: 10px 0 4px;
   }
-  .group {
-    margin-top: 6px;
-  }
-  .group .label {
-    margin-top: 10px;
-  }
-  .empty .hint {
-    margin-top: 12px;
+  /* Alone on its line: the counter on the left, the guarantees on the right. */
+  @container panels (min-width: 640px) {
+    .sit:only-child {
+      grid-column: 1 / -1;
+      columns: 2;
+      column-gap: 36px;
+    }
+    .sit:only-child h2 {
+      column-span: all;
+    }
+    .sit:only-child .divider {
+      break-before: column;
+      height: 0;
+      margin: 0;
+      background: none;
+    }
   }
 </style>

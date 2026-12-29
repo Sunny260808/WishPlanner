@@ -96,8 +96,7 @@
 
 <style>
   .notice {
-    margin-top: 22px;
-    border-color: rgba(242, 187, 75, 0.45);
+    border-color: color-mix(in srgb, var(--gold) 45%, transparent);
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -128,7 +127,7 @@
     gap: 10px;
   }
   .btn {
-    min-height: 40px;
+    min-height: var(--tap);
   }
   .armed {
     color: var(--unlikely);

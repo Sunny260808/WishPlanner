@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { follow } from '../components/follow'
+  import Emblem from '../components/Emblem.svelte'
   import BackupCard from '../components/history/BackupCard.svelte'
   import CollectionPanel from '../components/history/CollectionPanel.svelte'
   import FiveStarList from '../components/history/FiveStarList.svelte'
@@ -6,36 +8,62 @@
   import LuckReport from '../components/history/LuckReport.svelte'
   import ProfileBar from '../components/history/ProfileBar.svelte'
   import SituationCards from '../components/history/SituationCards.svelte'
+  import ToCheck from '../components/history/ToCheck.svelte'
   import { CALENDAR_END } from '../data/calendar'
   import { history } from '../state/history.svelte'
 
   const calendarEnd = new Date(CALENDAR_END).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+
+  /** Something to read on the left page. */
+  const known = $derived(!!history.analysis && history.analysis.totalPulls > 0)
 </script>
 
-<main class="page">
-  <div class="title">
-    <h1>Historique</h1>
-    <p>Importe ton historique de vœux pour partir de ta vraie situation et voir si la chance t’a souri. Tout reste dans ton navigateur.</p>
+<main>
+  <div class="spread">
+    <div class="leaf head">
+      <h1>Historique</h1>
+      <p>Importe ton historique de vœux pour partir de ta vraie situation et voir si la chance t’a souri. Tout reste dans ton navigateur.</p>
+    </div>
+
+    <!-- before the answer: whose history, from which file -->
+    <div class="leaf start">
+      {#if history.data.profiles.length > 0}<ProfileBar />{/if}
+      <ToCheck />
+      <ImportPanel />
+    </div>
+
+    <!-- left page: where I stand, then what my luck was -->
+    <div class="leaf l" class:blank={!known && !history.active}>
+      {#if known}
+        <div class="stack follow" use:follow>
+          <div class="answer"><SituationCards /></div>
+          <div class="inset"><LuckReport /></div>
+        </div>
+      {:else}
+        <div class="answer fill opening">
+          <section class="empty">
+            <Emblem />
+            {#if history.active}
+              <h2>« {history.active.name} » n’a pas encore d’historique</h2>
+              <p>Importe un fichier<span class="stacked">{' '}ci-dessus</span> pour voir où tu en es.</p>
+            {/if}
+          </section>
+        </div>
+      {/if}
+    </div>
+
+    <!-- right page: what the history holds -->
+    <div class="leaf r">
+      {#if known}<div class="list"><FiveStarList /></div>{/if}
+    </div>
+
+    <!-- below: what I own -->
+    <div class="leaf wide"><CollectionPanel /></div>
+
+    <div class="leaf wide end"><BackupCard /></div>
   </div>
 
-  <div class="stack">
-    {#if history.data.profiles.length > 0}<ProfileBar />{/if}
-    <ImportPanel />
-    {#if history.active && history.analysis && history.analysis.totalPulls === 0}
-      <section class="card empty">
-        <span class="spark">✦</span>
-        <h2>« {history.active.name} » n’a pas encore d’historique</h2>
-        <p>Importe un fichier ci-dessus pour voir où tu en es.</p>
-      </section>
-    {/if}
-    <CollectionPanel />
-    <SituationCards />
-    <FiveStarList />
-    <LuckReport />
-    <BackupCard />
-  </div>
-
-  <footer>
+  <footer class="foot">
     <p>
       Données de bannières : TeyvatGuide (MIT), calendrier embarqué jusqu’au {calendarEnd}. Noms et objets : genshin-db (MIT). Les compteurs sont déduits de ton historique
       de vœux ; ce que le jeu ne laisse pas voir (compteur de l’Éclat de radiance, point de destin) est signalé comme estimé. Outil non
@@ -45,56 +73,36 @@
 </main>
 
 <style>
-  .page {
-    max-width: 1020px;
-    margin: 0 auto;
-    padding: 30px clamp(16px, 3vw, 36px) 72px;
+  .inset {
+    padding: 12px 18px 0;
   }
-  .title h1 {
-    font-family: var(--font-display);
-    font-size: clamp(28px, 4vw, 38px);
-    font-weight: 600;
-    letter-spacing: 0.005em;
-    background: linear-gradient(180deg, var(--gold-3), var(--gold));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    width: fit-content;
+  /* the first page of the book: its emblem in the middle of the frame */
+  .opening {
+    display: grid;
+    align-content: center;
   }
-  .title p {
-    margin-top: 4px;
-    color: var(--text-2);
-    max-width: 720px;
+  .list {
+    height: 100%;
+    margin-top: 12px;
   }
-  .stack {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-    margin-top: 26px;
+  @media (max-width: 720px) {
+    .inset,
+    .list {
+      padding-inline: 6px;
+    }
   }
-  .empty {
-    text-align: center;
-    padding: 40px 24px;
+  @media (max-width: 1080px) {
+    /* nothing to say yet: on one column the page goes straight on */
+    .leaf.l.blank {
+      display: none;
+    }
   }
-  .empty .spark {
-    font-size: 26px;
-    color: var(--gold);
-  }
-  .empty h2 {
-    font-family: var(--font-display);
-    font-size: 22px;
-    margin: 6px 0 4px;
-  }
-  .empty p {
-    color: var(--text-2);
-  }
-  footer {
-    margin-top: 44px;
-    padding-top: 18px;
-    border-top: 1px solid var(--line);
-    font-size: 12.5px;
-    line-height: 1.6;
-    color: var(--text-3);
-    max-width: 860px;
+  @media (min-width: 1081px) {
+    .spread {
+      grid-template-rows: auto auto 1fr;
+    }
+    .leaf.l {
+      grid-row: 1 / 4;
+    }
   }
 </style>

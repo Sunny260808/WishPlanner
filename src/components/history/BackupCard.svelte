@@ -75,7 +75,8 @@
   const day = (date: Date) => date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 </script>
 
-<section class="card backup">
+<section class="pages backup">
+  <div class="side">
   <h2 class="eyebrow">Sauvegarde de mes données</h2>
   <p>
     Simulation, plan et profils ne sont enregistrés que dans ce navigateur. Un fichier de sauvegarde permet de ne pas les perdre
@@ -83,6 +84,8 @@
   </p>
   <p class="muted">{since ? `Dernière sauvegarde : ${since}.` : 'Aucune sauvegarde faite depuis ce navigateur.'}</p>
 
+  </div>
+  <div class="side">
   <div class="actions">
     <button type="button" class="btn gold" onclick={save}>Sauvegarder mes données</button>
     <label class="btn file">
@@ -128,13 +131,12 @@
   {#if backups.before}
     <div class="actions"><button type="button" class="btn" onclick={undo}>Annuler la restauration</button></div>
   {/if}
+  </div>
 </section>
 
 <style>
   .backup {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+    font-size: 14px;
     color: var(--text-2);
     overflow-wrap: anywhere;
   }
@@ -143,8 +145,8 @@
     flex-wrap: wrap;
     gap: 10px;
   }
-  .btn {
-    min-height: 40px;
+  .muted {
+    font-size: 13px;
   }
   .file {
     cursor: pointer;
@@ -179,7 +181,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 32px;
+    min-height: var(--tap);
   }
   input[type='checkbox'],
   input[type='radio'] {

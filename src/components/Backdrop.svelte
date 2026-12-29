@@ -165,7 +165,7 @@
     height: 46vh;
     left: -14vw;
     bottom: -16vh;
-    background: rgba(120, 78, 170, 0.22);
+    background: rgba(58, 66, 160, 0.24);
   }
   .stars {
     position: absolute;

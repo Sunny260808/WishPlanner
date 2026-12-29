@@ -69,7 +69,7 @@
   const extra = $derived(need !== undefined && need.have > 0 && need.need > 0 ? `${need.need} exemplaire${need.need > 1 ? 's' : ''} de plus` : '')
 </script>
 
-<li class="row" class:stale>
+<li class="row" class:stale class:many={count > 1}>
   <div class="what">
     <span class="kind"><span class="star">★</span> {kindName}</span>
 
@@ -151,49 +151,58 @@
 <style>
   .row {
     display: grid;
-    grid-template-columns: minmax(0, 1.5fr) auto minmax(150px, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto 178px auto; /* the name comes first: it takes all the room left */
+    min-height: calc(var(--tap) + 14px);
     align-items: center;
-    gap: 10px 16px;
-    padding: 10px 12px;
-    border-radius: var(--radius-m);
-    border: 1px solid var(--line);
-    background: rgba(8, 11, 28, 0.42);
+    gap: 6px 10px;
+    padding: 6px 0;
+    border-top: 1px solid var(--line);
     transition: opacity 0.2s var(--ease);
+  }
+  .row.many {
+    grid-template-columns: minmax(0, 1fr) auto 124px auto;
   }
   .row.stale {
     opacity: 0.6;
   }
   .what {
     display: flex;
-    flex-direction: column;
-    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
     min-width: 0;
   }
   .kind {
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--text-3);
+    min-width: 92px;
+    font-size: 14px;
+    font-weight: 600;
   }
   .star {
     color: var(--gold);
   }
   select,
   .name {
-    width: 100%;
+    flex: 1 1 230px;
+    width: 0;
     min-width: 0;
-    padding: 7px 10px;
+    min-height: var(--tap);
+    padding: 4px 10px;
     border-radius: var(--radius-s);
     border: 1px solid var(--line-strong);
-    background: rgba(8, 11, 28, 0.6);
+    background: var(--well);
     color: var(--text);
     font-size: 14px;
     outline: none;
   }
+  /* a name of one's own goes under the list it comes from */
+  select + .name {
+    flex-basis: calc(100% - 100px);
+    margin-left: 100px;
+  }
   select:focus,
   .name:focus {
     border-color: var(--gold);
-    box-shadow: 0 0 0 3px rgba(242, 187, 75, 0.16);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 16%, transparent);
   }
   select option {
     background: var(--surface);
@@ -204,14 +213,13 @@
   }
   .own {
     width: fit-content;
+    margin-left: 100px;
     padding: 1px 8px;
-    border-radius: 99px;
-    border: 1px solid var(--line);
-    font-size: 11.5px;
+    border-radius: 3px;
+    font-size: 13px;
     color: var(--text-3);
   }
   .own.has {
-    border-color: rgba(242, 187, 75, 0.45);
     color: var(--gold-3);
     background: var(--gold-wash);
   }
@@ -224,10 +232,10 @@
   .stepper {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 4px;
   }
   .more {
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--text-3);
   }
   .chance.reached {
@@ -240,17 +248,17 @@
     min-width: 2.2ch;
     text-align: center;
     font-family: var(--font-display);
-    font-size: 24px;
+    font-size: 21px;
     font-weight: 600;
     color: var(--gold-2);
   }
   .level button {
-    width: 26px;
-    height: 26px;
+    width: var(--tap-s);
+    height: var(--tap-s);
     border-radius: 50%;
     border: 1px solid var(--line-strong);
-    background: rgba(255, 255, 255, 0.03);
-    color: var(--text-2);
+    background: var(--well);
+    color: var(--text);
     font-size: 16px;
     line-height: 1;
     transition: all 0.15s var(--ease);
@@ -279,9 +287,9 @@
   }
   .bar {
     flex: 1;
-    height: 6px;
+    height: 7px;
     border-radius: 99px;
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--track);
     overflow: hidden;
   }
   .bar i {
@@ -297,26 +305,26 @@
     font-size: 14px;
   }
   .sub {
-    font-size: 11.5px;
+    font-size: 13px;
     font-weight: 400;
     color: var(--text-3);
   }
   .tools {
     display: flex;
-    gap: 2px;
+    gap: 0;
   }
   .tools button {
-    width: 26px;
-    height: 26px;
+    width: var(--tap-s);
+    height: var(--tap-s);
     border: 0;
-    border-radius: 6px;
+    border-radius: 50%;
     background: none;
-    color: var(--text-3);
-    font-size: 15px;
+    color: var(--text-2);
+    font-size: 17px;
     line-height: 1;
   }
   .tools button:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--veil);
     color: var(--text);
   }
   .tools button:disabled {
@@ -326,26 +334,61 @@
   .tools .remove:hover {
     color: var(--unlikely);
   }
-  @media (max-width: 720px) {
-    /* Name on the full width; level and tools share the second line; the chance bar closes the card. */
-    .row {
-      grid-template-columns: minmax(0, 1fr) auto;
+  /* Not enough room for a whole name on one line: the name and the tools, then the level and the chance. */
+  @container goals (max-width: 699px) {
+    .row,
+    .row.many {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      padding: 8px 0;
     }
     .what {
-      grid-column: 1 / -1;
+      grid-column: 1 / 3;
       grid-row: 1;
+    }
+    .tools {
+      grid-column: 3;
+      grid-row: 1;
+      align-self: start;
     }
     .level {
       grid-column: 1;
-      grid-row: 2;
-    }
-    .tools {
-      grid-column: 2;
-      grid-row: 2;
     }
     .chance {
+      grid-column: 2 / -1;
+    }
+    .own {
+      margin-left: 0;
+    }
+    select + .name + .own {
+      margin-left: 100px;
+    }
+  }
+  /* Phone: the name has a line of its own. */
+  @container goals (max-width: 479px) {
+    .what {
+      display: contents;
+    }
+    .kind {
+      grid-column: 1 / 3;
+      grid-row: 1;
+    }
+    select,
+    .name,
+    .own,
+    select + .name,
+    select + .name + .own {
       grid-column: 1 / -1;
-      grid-row: 3;
+      margin-left: 0;
+    }
+    select,
+    .name {
+      width: 100%;
+    }
+  }
+  @container goals (max-width: 259px) {
+    .level,
+    .chance {
+      grid-column: 1 / -1;
     }
   }
 </style>

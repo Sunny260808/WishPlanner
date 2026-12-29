@@ -20,7 +20,7 @@
 {#if probability !== null && verdict}
   <div class="mini" class:shown={!covered} style:--v={verdict.color} aria-hidden="true">
     <strong>{formatPercent(probability)}</strong>
-    <span class="label">{verdict.label}</span>
+    <span class="verdict-word">{verdict.label}</span>
     <span class="plan">{summary}</span>
   </div>
 {/if}
@@ -37,7 +37,7 @@
     width: min(560px, calc(100% - 20px));
     padding: 9px 18px;
     border-radius: 99px;
-    background: rgba(9, 13, 32, 0.92);
+    background: rgba(11, 13, 40, 0.96);
     backdrop-filter: blur(14px);
     border: 1px solid color-mix(in srgb, var(--v) 55%, transparent);
     box-shadow:
@@ -59,22 +59,19 @@
     font-family: var(--font-display);
     font-size: 20px;
     font-weight: 600;
-    color: var(--v);
+    color: var(--text);
     white-space: nowrap;
   }
-  .label {
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-    color: var(--v);
-    white-space: nowrap;
+  .verdict-word {
+    gap: 7px;
+    padding: 0;
+    background: none;
   }
   .plan {
     flex: 1;
     min-width: 0;
     text-align: right;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-2);
     white-space: nowrap;
     overflow: hidden;

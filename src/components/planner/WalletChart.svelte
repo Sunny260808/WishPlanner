@@ -55,6 +55,7 @@
 
   // Date labels: as many as fit.
   const labelEvery = $derived(Math.max(1, Math.ceil(segments.length / Math.max(1, Math.floor(PLOT_W / 78)))))
+  const crowded = $derived(segments.length > 0 && segments[0].x1 - M.l < 120)
   const fixed = (n: number) => n.toFixed(1)
   const polygon = (s: Segment) =>
     `${fixed(s.x0)},${fixed(y(s.from.p90))} ${fixed(s.x1)},${fixed(y(s.before.p90))} ${fixed(s.x1)},${fixed(y(s.before.p10))} ${fixed(s.x0)},${fixed(y(s.from.p10))}`
@@ -63,7 +64,7 @@
   const range = (b: WalletBand) => `${pulls(b.p10)} à ${pulls(b.p90)}`
 </script>
 
-<section class="card" aria-labelledby="wallet-chart-title">
+<section class="plain" aria-labelledby="wallet-chart-title">
   <div class="head">
     <h2 id="wallet-chart-title" class="eyebrow">Ta réserve de vœux au fil du temps</h2>
   </div>
@@ -86,7 +87,7 @@
       {/each}
 
       <circle class="today" cx={M.l} cy={y(result.wallet.start)} r="4.5" />
-      <text class="axis" x={M.l} y={H - M.b + 22} text-anchor="start">aujourd’hui</text>
+      <text class="axis" x={M.l} y={H - M.b + (crowded ? 39 : 22)} text-anchor={crowded ? 'middle' : 'start'}>aujourd’hui</text>
       {#each segments as s, i (s.slot.id)}
         {#if (i + 1) % labelEvery === 0 || i === segments.length - 1}
           <text class="axis" class:goal={s.goal} x={Math.min(s.x1, W - M.r)} y={H - M.b + 22} text-anchor={i === segments.length - 1 ? 'end' : 'middle'}>{formatCalendarDate(s.slot.end)}</text>
@@ -147,31 +148,31 @@
   }
   .axis {
     fill: var(--text-3);
-    font-size: 11px;
+    font-size: 13px;
   }
   .axis.goal {
     fill: var(--gold-2);
     font-weight: 600;
   }
   .axis.unit {
-    font-size: 10.5px;
+    font-size: 13px;
   }
   .guide {
-    stroke: rgba(242, 187, 75, 0.35);
+    stroke: color-mix(in srgb, var(--gold) 35%, transparent);
     stroke-width: 1;
     stroke-dasharray: 3 4;
   }
   .ribbon {
-    fill: rgba(242, 187, 75, 0.17);
+    fill: color-mix(in srgb, var(--area) 24%, transparent);
     stroke: none;
   }
   .after {
-    stroke: rgba(242, 187, 75, 0.5);
+    stroke: color-mix(in srgb, var(--area) 60%, transparent);
     stroke-width: 6;
     stroke-linecap: round;
   }
   .median {
-    stroke: var(--gold-2);
+    stroke: var(--gold);
     stroke-width: 2.4;
     stroke-linecap: round;
   }
@@ -187,10 +188,10 @@
   }
   .end.goal {
     fill: var(--gold);
-    stroke: var(--gold-3);
+    stroke: var(--text);
   }
   .today {
-    fill: var(--gold-3);
+    fill: var(--gold-fill);
     stroke: var(--gold);
     stroke-width: 2;
   }
@@ -201,7 +202,7 @@
     gap: 6px 18px;
     margin: 8px 0 0;
     padding: 0;
-    font-size: 12.5px;
+    font-size: 13px;
     color: var(--text-2);
   }
   .legend li {
@@ -215,11 +216,11 @@
     height: 0;
   }
   .median-sw {
-    border-top: 2.4px solid var(--gold-2);
+    border-top: 2.4px solid var(--gold);
   }
   .band-sw {
     height: 10px;
-    background: rgba(242, 187, 75, 0.25);
+    background: color-mix(in srgb, var(--area) 40%, transparent);
     border-radius: 2px;
   }
   .spend-sw {
@@ -233,7 +234,7 @@
   }
   .note {
     margin-top: 10px;
-    font-size: 12.5px;
+    font-size: 13px;
     color: var(--text-3);
     line-height: 1.5;
   }
@@ -260,7 +261,7 @@
     border-bottom: 1px solid var(--line);
   }
   thead th {
-    font-size: 11.5px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--text-3);
   }
@@ -270,6 +271,6 @@
   }
   .small {
     margin-top: 8px;
-    font-size: 12px;
+    font-size: 13px;
   }
 </style>
